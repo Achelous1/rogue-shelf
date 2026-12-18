@@ -297,7 +297,7 @@ addEventListener('pointermove',e=>{
   const scale=e.pointerType==='mouse' ? .00235 : .005
   look(dx*scale,dy*scale)
  }
- if(state==='hangar'){angle-=dx*.009;orbit=clamp(orbit+dy*.006,-.12,1.1)}
+ if(state==='hangar'){angle+=dx*.009;orbit=clamp(orbit+dy*.006,-.12,1.1)}
  drag.x=e.clientX;drag.y=e.clientY
 })
 function release(e){

@@ -13,7 +13,7 @@
 - 기본 미사일은 한 번 누르면 왼쪽에서 한 발, 0.35초 뒤 오른쪽에서 한 발이 발사됩니다. 두 발이 곡선을 그리며 날아가 각각 충돌할 때 폭발합니다.
 - V로 조종석과 기체 등 뒤 정중앙의 추적 카메라를 전환합니다. 두 시점 모두 조준점이 화면 중앙에 고정됩니다. 마우스 이동량에 비례해 상하 조준 각도가 바뀝니다. 3인칭에서는 뒤쪽 건물까지의 거리에 맞춰 카메라 위치를 조절합니다. 포신 앞에 장애물이 있으면 탄환이 먼저 그곳에 맞습니다. P나 Esc로 일시 정지합니다.
 - 모바일에서는 왼쪽 스틱으로 이동하고 화면을 드래그해 조준합니다. 발사 버튼을 누른 채 드래그하면 이동 중에도 연사와 조준을 동시에 할 수 있습니다. 우측 위 카메라 버튼으로 시점을 전환합니다.
-- 기체 보기에서 드래그로 회전하고 마우스 휠로 확대할 수 있습니다.
+- 기체 보기에서 마우스나 손가락으로 드래그한 방향으로 기체를 돌리고 마우스 휠로 확대할 수 있습니다.
 
 ## 화면과 성능
 
@@ -58,6 +58,7 @@ node survival-test.cjs
 node survival-test.cjs touch
 node survival-test.cjs features
 node survival-test.cjs camera
+node survival-test.cjs hangar
 node survival-test.cjs aim
 node survival-test.cjs callouts
 node survival-test.cjs flame
