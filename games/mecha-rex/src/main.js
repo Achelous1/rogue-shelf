@@ -60,6 +60,29 @@ function fullIcon(){document.fullscreenElement?icon('full','shrink','전체 화�
 document.addEventListener('fullscreenchange',fullIcon)
 if(!document.fullscreenEnabled)$('full').hidden=true
 action('full',()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{$('full').hidden=true})})
+// Bind once, outside the simulation loop. A new sortie keeps the pilot's settings.
+const sensitivity={x:1,y:1}
+function bindSensitivity(id,axis){
+ const input=$(id),output=$(id+'Value')
+ function update(){
+  const percent=input.valueAsNumber
+  sensitivity[axis]=percent/100
+  output.value=percent+'%'
+  input.setAttribute('aria-valuetext',output.value)
+ }
+ const key='rexSensitivity'+axis.toUpperCase()
+ try{
+  const saved=Number(localStorage.getItem(key))
+  if(saved>=+input.min&&saved<=+input.max)input.value=saved
+ }catch{}
+ function save(){try{localStorage.setItem(key,input.value)}catch{}}
+ input.oninput=update
+ input.onchange=save
+ update()
+ return ()=>{input.value=input.defaultValue;update();save()}
+}
+const resetX=bindSensitivity('aimX','x'),resetY=bindSensitivity('aimY','y')
+action('resetAim',()=>{resetX();resetY()})
 const quality=$('quality')
 let blurWorld,software=false,adaptive=1,frames=0,total=0,stable=0,shadowDue=0
 try{quality.value=localStorage.getItem('rexQuality')||'auto'}catch{}
@@ -219,7 +242,11 @@ function toggle(){
 action('camera',toggle)
 window.addEventListener('blur',pause)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
-document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&state==='play')pause()})
+document.addEventListener('pointerlockchange',()=>{
+ // A lock requested at launch can arrive after the pause menu opens.
+ if(document.pointerLockElement===hud&&state!=='play')document.exitPointerLock()
+ else if(!document.pointerLockElement&&state==='play')pause()
+})
 addEventListener('keydown',e=>{
  if(e.repeat)return
  if(state==='level'){
@@ -240,6 +267,7 @@ addEventListener('keydown',e=>{
 })
 addEventListener('keyup',e=>controls[e.code]=false)
 function look(dx,dy){
+ dx*=sensitivity.x;dy*=sensitivity.y
  aimTilt=clamp(aimTilt+dx*5,-1,1);aimPitch=clamp(aimPitch+dy*5,-1,1);s.yaw-=dx;s.pitch=clamp(s.pitch-dy,-1.37,maxPitch(s.third))
 }
 function startAim(e){
@@ -264,8 +292,8 @@ addEventListener('pointermove',e=>{
  if(!drag||drag.id!==e.pointerId)return
  let dx=e.clientX-drag.x,dy=e.clientY-drag.y
  if(state==='play'){
-  const sensitivity=e.pointerType==='mouse' ? .00235 : .005
-  look(dx*sensitivity,dy*sensitivity)
+  const scale=e.pointerType==='mouse' ? .00235 : .005
+  look(dx*scale,dy*scale)
  }
  if(state==='hangar'){angle-=dx*.009;orbit=clamp(orbit+dy*.006,-.12,1.1)}
  drag.x=e.clientX;drag.y=e.clientY

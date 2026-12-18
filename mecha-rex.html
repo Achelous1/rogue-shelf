@@ -111,7 +111,7 @@
  <div class="panel" id="help" hidden>
   <button id="close" aria-label="닫기"><svg><use href="#x"/></svg></button>
   <div class="tag">CONTROL GUIDE</div><h3>조작 방법</h3>
-  <p>미니맵과 조준선 주변의 화살표로 측후방을 확인하세요. 건물을 조준하면 남은 HP가 표시됩니다. 레벨이 오르면 기관포 증설, 미사일 증설, 여진 등 강화 카드 3장 중 1장을 고르세요.</p>
+  <p>일시 정지 메뉴에서 좌우와 상하 조준 감도를 따로 조절할 수 있습니다. 미니맵과 조준선 주변의 화살표로 측후방을 확인하세요. 건물을 조준하면 남은 HP가 표시됩니다. 레벨이 오르면 기관포 증설, 미사일 증설, 여진 등 강화 카드 3장 중 1장을 고르세요.</p>
   <div class="guide">
    <label>이동<kbd>W A S D</kbd></label><label>가속<kbd>Shift</kbd></label>
    <label>조준<kbd>마우스 / 방향키</kbd></label><label>기관포<kbd>좌클릭 / F</kbd></label>
@@ -127,6 +127,11 @@
   <p id="stats"></p><p id="equipment"></p>
   <label id="qualityRow">그래픽 설정<select id="quality"><option value="auto">자동 조절</option><option value="fast">성능 우선</option><option value="fine">화질 우선</option></select></label>
   <label id="impactRow">타격 연출<select id="impact"><option value="full">강하게</option><option value="light">약하게</option><option value="off">끄기</option></select></label>
+  <section id="sensitivity" aria-labelledby="sensitivityTitle">
+   <div><strong id="sensitivityTitle">조준 감도</strong><button type="button" id="resetAim" aria-label="조준 감도 기본값으로 복원">기본값 복원</button></div>
+   <div><label for="aimX">좌우</label><input type="range" id="aimX" min="10" max="200" step="5" value="100"><output for="aimX" id="aimXValue">100%</output></div>
+   <div><label for="aimY">상하</label><input type="range" id="aimY" min="10" max="200" step="5" value="100"><output for="aimY" id="aimYValue">100%</output></div>
+  </section>
   <button class="launch" id="resume">계속하기</button>
   <button id="pauseHow">조작 방법</button>
   <button id="restart">다시 시작</button>
