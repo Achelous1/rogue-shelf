@@ -42,6 +42,51 @@ try{
  const tick=n=>page.evaluate(n=>sim.tick(n),n)
  const waitPlay=()=>page.waitForFunction(()=>sim.state==='play')
  await click('start');await shot('selectmode')
+ if(process.argv[2]==='sensitivity'){
+  const press=key=>page.keyboard.press(key)
+  const values=()=>page.locator('#sensitivity output').allTextContents()
+  const pause=async()=>{await press('p');await page.locator('#pausePanel').waitFor()}
+  const enter=async()=>{await click('free');await waitPlay();await pause()}
+  await enter()
+  assert.deepEqual(await values(),['100%','100%'])
+  for(const [id,steps] of [['aimX',10],['aimY',-8]]){
+   await page.focus('#'+id)
+   for(let i=0;i<Math.abs(steps);i++)await press(steps>0?'ArrowRight':'ArrowLeft')
+  }
+  assert.deepEqual(await values(),['150%','60%'])
+  await shot('sensitivity')
+  for(const [width,height] of [[844,390],[390,844],[667,375],[360,640],[1280,720]]){
+   await page.setViewportSize({width,height})
+   const layout=await page.locator('#pausePanel').evaluate(el=>[el.clientHeight,el.scrollHeight,el.clientWidth,el.scrollWidth,document.querySelector('#aimX').offsetWidth])
+   console.log(width,height,layout)
+   assert.equal(layout[0],layout[1]);assert.equal(layout[2],layout[3]);assert(layout[4]>100)
+   if(width===844||width===390)await shot('sensitivity-'+width)
+  }
+  await click('resume');await waitPlay()
+  for(const third of [false,true]){
+   if(third)await press('v')
+   const delta=await page.evaluate(()=>{
+    const {s}=sim,{yaw,pitch}=s
+    if(!document.pointerLockElement)sim.startDrag()
+    window.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',pointerId:9,movementX:40,movementY:-40,clientX:40,clientY:640}))
+    return [yaw-s.yaw,s.pitch-pitch,s.third]
+   })
+   console.log('mouse',delta)
+   assert.equal(delta[2],third)
+   assert(Math.abs(delta[0]-40*.00235*1.5)<1e-6)
+   assert(Math.abs(delta[1]-40*.00235*.6)<1e-6)
+  }
+  await pause()
+  await page.reload();await click('start');await enter()
+  assert.deepEqual(await values(),['150%','60%'])
+  await click('resetAim')
+  assert.deepEqual(await values(),['100%','100%'])
+  await page.reload();await click('start');await enter()
+  assert.deepEqual(await values(),['100%','100%'])
+  assert.equal(errors.length,0)
+  console.log('Axis scaling, persistence and reset passed.')
+  return
+ }
  if(process.argv[2]==='aim'){
   await click('free');await waitPlay()
   await page.keyboard.press('v')
@@ -237,6 +282,22 @@ try{
   }
   assert.equal(errors.length,0)
   console.log('Movement, held fire, drag, release, cancellation and tap passed.')
+  await page.locator('#stop').tap()
+  const slider=await page.locator('#aimY').boundingBox()
+  await page.touchscreen.tap(Math.round(slider.x+slider.width*.23),Math.round(slider.y+slider.height/2))
+  const gain=Number(await page.inputValue('#aimY'))/100
+  assert(gain>.3&&gain<.8)
+  assert.equal(await page.inputValue('#aimX'),'100')
+  await page.locator('#resume').tap();await waitPlay()
+  const before=await read(),gun=await point('[data-key=gun]',3)
+  await touch('touchStart',gun)
+  await touch('touchMove',{...gun,y:gun.y-40})
+  await page.waitForFunction(p=>sim.s.pitch>p,before.pitch)
+  await touch('touchEnd')
+  const after=await read()
+  assert(Math.abs(after.pitch-before.pitch-40*.005*gain)<.001)
+  assert.equal(errors.length,0)
+  console.log('Touch fire drag scaled to',gain)
   return
  }
  await click('survival');await waitPlay()

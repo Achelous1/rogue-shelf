@@ -15,6 +15,7 @@
 
 ## 화면과 성능
 
+- 일시 정지(P 또는 Esc, 모바일은 화면의 일시 정지 버튼) → 조준 감도에서 좌우와 상하를 각각 10~200% 범위에서 5%씩 조절할 수 있습니다. 두 시점의 마우스, 터치 드래그와 방향키 조준에 적용됩니다. 설정은 이 브라우저에 저장되며 기본값 복원을 누르면 두 축 모두 100%로 돌아갑니다.
 - 1인칭 하단 모니터는 왼쪽부터 현재 속도, 기관포·미사일·지진파 상태, 파괴 점수를 표시합니다. × 뒤의 수는 발사 수이고, 주황색 숫자는 재사용까지 남은 초입니다.
 - 일시정지 화면에서 그래픽 설정을 바꿀 수 있습니다. 기본값인 자동 조절은 최근 프레임 소요 시간에 맞춰 3D 화면의 해상도를 조절합니다. 계기판과 조작 버튼은 별도로 그립니다.
 - 성능 우선은 실시간 그림자를 끄고 먼 차량과 사람의 표현을 간소화합니다. 화질 우선은 해상도를 높이고 실시간 그림자를 사용합니다. 저장이 허용된 브라우저에서는 선택한 설정이 유지됩니다.
@@ -55,6 +56,7 @@ node survival-test.cjs touch
 node survival-test.cjs features
 node survival-test.cjs camera
 node survival-test.cjs aim
+node survival-test.cjs sensitivity
 node upgrades-test.cjs
 node perf-test.cjs
 node perf-test.cjs screens
