@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b131c">
+<title>메카티라노 MECHA REX — ROGUE SHELF</title>
+<meta name="description" content="서울 강남역에서 메카티라노를 조종하는 3D 액션 게임. 1인칭 조종석과 3인칭 시점을 넘나들며 생존 모드와 자유 파괴를 즐기세요.">
+<meta name="keywords" content="메카티라노, MECHA REX, 3D 게임, 공룡 게임, 강남역, 생존 게임">
+<meta name="robots" content="index, follow">
+<meta name="author" content="ROGUE SHELF">
+<meta property="og:type" content="website">
+<meta property="og:title" content="메카티라노 MECHA REX — ROGUE SHELF">
+<meta property="og:description" content="강남역에서 메카티라노에 탑승해 전차와 헬기의 공격에서 살아남으세요.">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ROGUE SHELF">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="메카티라노 MECHA REX — ROGUE SHELF">
+<meta name="twitter:description" content="강남역을 무대로 펼쳐지는 3D 메카티라노 생존 게임">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "메카티라노 MECHA REX",
+  "description": "강남역에서 메카티라노를 조종하는 3D 생존 게임",
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "ko",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
+}
+</script>
+<link rel="icon" href="data:,">
+<link rel="preload" href="games/mecha-rex/public/cover.webp" as="image">
+<link rel="stylesheet" href="games/mecha-rex/public/ui.css">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg">
+<symbol id="art-gun" viewBox="0 0 48 48"><path d="M5 31 25 11l11 11-20 20H5zM25 11l7-7 11 11-7 7M6 31l10 10m-5-15 10 10M18 25l8-8m-3 13 8-8M32 5l-3 8 6 6 8-4"/></symbol>
+<symbol id="art-rocket" viewBox="0 0 48 48"><path d="M12 28 30 10l13-5-4 13-19 18zM26 15 36 25M16 23l-9 1-4 5 9-1m12 4-1 9-5 4 2-9M6 42l7-7m-9 1 4-4m5 11 4-4"/></symbol>
+<symbol id="art-pulse" viewBox="0 0 48 48"><path d="M2 25h10l5-11 6 23 5-29 6 23 3-6h9M8 16a18 18 0 0 1 13-10M8 33a18 18 0 0 0 32 0M35 10l5 7"/></symbol>
+<symbol id="art-laser" viewBox="0 0 48 48"><path d="m6 7 11 9-3 5L4 13zM17 18l23 15M6 41l11-8-3-5L4 35zM17 31l23-15M40 20v9m-4-5h9M33 6l4 5m-1 25-3 6"/></symbol>
+<symbol id="art-bolt" viewBox="0 0 48 48"><path d="M30 3 9 27h13l-4 18 22-26H27zM8 13l8-7m17 35 8-9"/></symbol>
+<symbol id="art-nova" viewBox="0 0 48 48"><circle cx="24" cy="24" r="9"/><ellipse cx="24" cy="24" rx="21" ry="7" transform="rotate(-32 24 24)"/><ellipse cx="24" cy="24" rx="21" ry="7" transform="rotate(32 24 24)"/></symbol>
+<symbol id="art-shield" viewBox="0 0 48 48"><path d="m24 3 17 7v12q0 14-17 23Q7 36 7 22V10zM24 10v27M14 20l10 6 10-6"/></symbol>
+<symbol id="art-cross" viewBox="0 0 48 48"><path d="M18 4h12v14h14v12H30v14H18V30H4V18h14z"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 5 6-2 12 5 18-2 27 5 21 12Z" stroke="none" fill="currentColor"/></symbol>
+<symbol id="aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></symbol>
+<symbol id="audio" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="silent" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="M10 4v6H4m10-6v6h6m-6 10v-6h6m-10 6v-6H4"/></symbol>
+<symbol id="control" viewBox="0 0 24 24"><path d="M8 6h8q4 0 5 5l1 6q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-6q1-5 5-5Z M6 11h4m-2-2v4m7-1h.3m2.4-2h.3"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm-9 5 9 5 9-5m-9 5v10M7.5 4.5l9 5"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10q0 5-8 12-8-7-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path stroke-width="2.5" d="m4 4 7 8-7 8m9-16 7 8-7 8"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 4v16m8-16v16"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></symbol>
+</svg>
+<canvas id="world"></canvas>
+<main id="menu">
+ <div class="portrait" role="img" aria-label="산타복을 입고 손을 내미는 카리나의 AI 일러스트"></div>
+ <div class="beast" role="img" aria-label="포효하는 메카티라노"><div id="fire"></div></div>
+ <div class="slash"></div>
+  <h1>MECHA <span>REX</span><svg viewBox="0 0 100 100" class="claws" aria-hidden="true"><path d="M33 4 55 0 25 62l6-6L0 100 16 54 14 55zM60 4 79 0 49 59l5-3-31 44 15-43-2 1zM85 4 100 0 77 49l3-1-33 52 13-40-3 3z"/></svg></h1>
+ <div class="speech">나와 <strong>데이트</strong> 해줘! <svg aria-hidden="true"><use href="#heart"/></svg></div>
+ <div class="versus" aria-hidden="true"><span>VS</span></div>
+ <section class="choices" aria-label="게임 선택">
+  <button class="choice" id="date"><svg aria-hidden="true"><use href="#heart"/></svg>카리나와 데이트 하기<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+  <button class="choice" id="start"><svg aria-hidden="true"><use href="#aim"/></svg>메카티라노 조종하기<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+ </section>
+   <div class="pair"><button id="how"><svg><use href="#control"/></svg>조작 방법</button><button id="view"><svg><use href="#box"/></svg>기체 보기</button></div>
+ <div class="place"><svg><use href="#pin"/></svg>서울 <em>/</em> 강남역</div>
+ <div id="credits">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
+</main>
+<section id="gameOver" hidden aria-labelledby="result">
+ <svg class="broken" viewBox="0 0 25 23" aria-hidden="true"><path d="M2 3H5V1H10V3H12L9 10H13L9 17L0 8V5H2Z M14 3H16V1H21V3H23V5H25V10L13 22L10 19L17 8H13Z"/></svg>
+ <h2 id="result">GAME <span>OVER</span></h2>
+ <strong id="ending">게임 오버</strong>
+ <p id="battleReport" hidden></p>
+ <button class="launch" id="again" hidden>다시 출격</button>
+ <button id="retry" class="launch">다시 선택하기</button>
+</section>
+<div id="hangar" hidden>
+<div class="unit"><div class="tag">MR-01 &nbsp; / &nbsp; 기체 정보</div><h2>MECHA REX</h2><p>쌍열 기관포 &nbsp; · &nbsp; 다연장 미사일 &nbsp; · &nbsp; 지진파</p></div>
+<div class="drag">↔ &nbsp; 드래그하여 회전 <span> &nbsp; · &nbsp; 휠로 확대</span></div>
+<button class="launch" id="back">돌아가기</button>
+</div>
+<section id="play" hidden>
+ <div id="frame"><section id="rim" aria-hidden="true"></section><div id="leftHand"></div><div id="rightHand"></div></div>
+ <canvas id="hud"></canvas>
+ <div id="touch">
+  <div id="stick"><div></div></div>
+  <button data-key="Space">지진파</button><button data-key="missile">미사일</button><button data-key="gun">발사</button>
+ </div>
+ <div id="gameButtons"><button id="camera" aria-label="시점 전환 (V)" title="시점 전환 (V)"><svg><use href="#cam"/></svg></button><button id="stop" aria-label="일시 정지" title="일시 정지"><svg><use href="#pause"/></svg></button></div>
+</section>
+<div id="overlay" hidden>
+ <div class="panel" id="modes" hidden>
+  <button id="cancelMode" aria-label="첫 화면으로"><svg><use href="#x"/></svg></button>
+  <div class="tag">MISSION SELECT</div><h3>출격 모드 선택</h3>
+  <button id="survival" class="mode"><svg><use href="#aim"/></svg><span>생존 모드<small>전차와 공격 헬기를 격파하세요. HP가 0이 되면 작전이 끝납니다.</small></span><svg><use href="#arrow"/></svg></button>
+  <button id="free" class="mode"><svg><use href="#box"/></svg><span>자유 파괴<small>적의 공격 없이 도시를 탐험하고 무기를 시험하세요.</small></span><svg><use href="#arrow"/></svg></button>
+  <p>두 모드 모두 파괴 경험치로 레벨을 올리고 무기를 강화할 수 있습니다. 새로 출격하면 레벨과 무장이 초기화됩니다.</p>
+ </div>
+ <section id="level" hidden>
+  <span id="levelTitle"></span><h3>강화 항목 선택</h3>
+  <div id="cards"></div>
+  <p>카드를 선택하거나 숫자 키 1, 2, 3을 누르세요.</p>
+ </section>
+ <div class="panel" id="help" hidden>
+  <button id="close" aria-label="닫기"><svg><use href="#x"/></svg></button>
+  <div class="tag">CONTROL GUIDE</div><h3>조작 방법</h3>
+  <p>미니맵과 조준선 주변의 화살표로 측후방을 확인하세요. 건물을 조준하면 남은 HP가 표시됩니다. 레벨이 오르면 기관포 증설, 미사일 증설, 여진 등 강화 카드 3장 중 1장을 고르세요.</p>
+  <div class="guide">
+   <label>이동<kbd>W A S D</kbd></label><label>가속<kbd>Shift</kbd></label>
+   <label>조준<kbd>마우스 / 방향키</kbd></label><label>기관포<kbd>좌클릭 / F</kbd></label>
+   <label>미사일 연발<kbd>우클릭 / E</kbd></label><label>지진파<kbd>Space</kbd></label>
+   <label>시점 전환<kbd>V</kbd></label><label>일시 정지<kbd>Esc / P</kbd></label>
+  </div>
+  <p class="touchhelp">왼쪽 스틱으로 이동하고 화면을 드래그해 조준하세요. 발사 버튼을 누른 채 드래그하면 연사하면서 조준할 수 있습니다. 카메라 버튼으로 1인칭과 3인칭을 전환하세요.</p>
+  <small data-site>© 2026 ROGUE SHELF · <a href="privacy-policy.html">개인정보처리방침</a><br></small>
+  <small>지도 데이터 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · ODbL</small>
+ </div>
+ <div class="panel" id="pausePanel" hidden>
+  <div class="tag">PAUSED</div><h3>일시 정지</h3>
+  <p id="stats"></p><p id="equipment"></p>
+  <label id="qualityRow">그래픽 설정<select id="quality"><option value="auto">자동 조절</option><option value="fast">성능 우선</option><option value="fine">화질 우선</option></select></label>
+  <label id="impactRow">타격 연출<select id="impact"><option value="full">강하게</option><option value="light">약하게</option><option value="off">끄기</option></select></label>
+  <button class="launch" id="resume">계속하기</button>
+  <button id="pauseHow">조작 방법</button>
+  <button id="restart">다시 시작</button>
+  <button id="home">메인 화면</button>
+ </div>
+ <strong id="loading" hidden>시스템 가동 중</strong>
+</div>
+<nav>
+ <a data-site href="index.html" aria-label="ROGUE SHELF 홈" title="ROGUE SHELF 홈"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>ROGUE SHELF</span></a>
+ <a data-site href="games/mecha-rex/public/Mecha-Rex.zip" download aria-label="게임 다운로드 (ZIP)" title="게임 다운로드 (ZIP)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>다운로드</span></a>
+ <button id="sound" aria-label="소리 끄기" title="소리 끄기"><svg><use href="#audio"/></svg></button><button id="full" aria-label="전체 화면" title="전체 화면"><svg><use href="#expand"/></svg></button></nav>
+<script src="games/mecha-rex/public/app.js" defer></script>
+</body></html>
