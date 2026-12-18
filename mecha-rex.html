@@ -31,7 +31,7 @@
 </script>
 <link rel="icon" href="data:,">
 <link rel="preload" href="games/mecha-rex/public/cover.webp" as="image">
-<link rel="stylesheet" href="games/mecha-rex/public/ui.css">
+<link rel="stylesheet" href="games/mecha-rex/public/ui.css?v=weapon-grid">
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -92,7 +92,12 @@
  <canvas id="hud"></canvas>
  <div id="touch">
   <div id="stick"><div></div></div>
-  <button data-key="Space">지진파</button><button data-key="KeyR" aria-label="화염방사기"><svg aria-hidden="true"><use href="#art-flame"/></svg>화염</button><button data-key="missile">미사일</button><button data-key="gun">발사</button>
+  <div id="weapons">
+   <button data-key="KeyR" aria-label="화염방사기"><svg aria-hidden="true"><use href="#art-flame"/></svg>화염</button>
+   <button data-key="missile">미사일</button>
+   <button data-key="Space">지진파</button>
+   <button data-key="gun">발사</button>
+  </div>
  </div>
  <div id="gameButtons"><button id="camera" aria-label="시점 전환 (V)" title="시점 전환 (V)"><svg><use href="#cam"/></svg></button><button id="stop" aria-label="일시 정지" title="일시 정지"><svg><use href="#pause"/></svg></button></div>
 </section>
