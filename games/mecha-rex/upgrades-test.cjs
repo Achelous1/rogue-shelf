@@ -27,18 +27,34 @@ for(const combat of [false,true]){
  }
 }
 for(const key of ['laser','arc','nova']){
- const run={x:0,z:0,yaw:0,city:{nearby:()=>[],trace:()=>({})}}
+ const run={time:0,x:0,z:0,yaw:0,city:{nearby:()=>[],trace:()=>({})}}
  initProgress(run,true)
  const v=new Vector3(0,8,0),fx={beam(){},puff(){},ring(){}}
  for(let i=1;i<=4;i++)run.enemies.push({enemy:true,max:12,x:i,z:0,radius:2,mesh:{position:new Vector3(i,2,0)}})
  let hits=0,damage=0
  const hit=(o,n)=>{hits++;damage+=damageAmount(o,n,run.ranks)}
  automatic(run,.1,fx,hit,v);assert.equal(hits,0)
+ assert.equal(run.callouts.length,0)
  upgrade(run,key);automatic(run,.1,fx,hit,v)
  assert.equal(hits,{laser:1,arc:3,nova:4}[key])
+ assert.deepEqual(run.callouts.map(p=>[p.key,p.side]),[[key,1]])
  const before=damage
+ run.time+=.1
  automatic(run,.1,fx,hit,v);assert.equal(damage,before)
+ assert.equal(run.callouts.length,1)
+ run.time+=8
+ run.yaw=Math.PI
  upgrade(run,key);damage=0;automatic(run,8,fx,hit,v);assert(damage>before)
+ assert.deepEqual(run.callouts.map(p=>[p.key,p.side]),[[key,-1]])
+ run.callouts=[];run.time+=8
+ run.city.trace=()=>({obj:{}})
+ if(key!=='nova'){
+  automatic(run,8,fx,hit,v)
+  assert.equal(run.callouts.length,0)
+ }
+ run.enemies=[]
+ automatic(run,8,fx,hit,v)
+ assert.equal(run.callouts.length,0)
 }
 console.log('Checked both modes, 100 card draws per mode, repairs, cooldowns, and all automatic weapons.')
 

@@ -1,6 +1,8 @@
+import {drawCallouts} from './callouts'
 import {roadMap} from './city'
 const amber='#ff983f',white='#edfaff',cyan='#88efff'
 const canvas=document.querySelector('#hud'),c=canvas.getContext('2d')
+const coarse=matchMedia('(pointer:coarse)'),impact=document.getElementById('impact')
 const map=document.createElement('canvas')
 map.width=map.height=1024
 const ctx=map.getContext('2d');ctx.scale(.8,.8);ctx.translate(640,640)
@@ -80,6 +82,7 @@ export function HUD(s,camera){
  const rect=(x,y,a,b,col)=>{c.fillStyle=col;c.fillRect(x,y,a,b)}
  c.shadowColor='#000b';c.shadowBlur=2
  const x=w/2,y=h/2,scale=Math.max(.67,u)
+ drawCallouts(s,c,w,h,w<=700||coarse.matches,impact.value)
  // Enemy indicators, red hit feedback and direction of incoming fire.
  for(const foe of s.enemies){
   if(foe.dead||!foe.visible)continue
@@ -201,7 +204,7 @@ export function HUD(s,camera){
   let ty=h*(compact?.26:.226)
   rect(x-117,ty-16,234,32,'#0b111ac9');label(s.notice,x,ty,14,white)
  }
- if(!mobile&&!matchMedia('(pointer:coarse)').matches){
+ if(!mobile&&!coarse.matches){
   const size=Math.max(11,14*u)
   label('R  화염     V  시점 전환     P  일시 정지',w*.9,h*.075+49,size,white,'Raj, KR','right')
   if(s.time<9&&!s.third)label('WASD  이동     좌클릭  기관포     우클릭  미사일     R  화염     SPACE  지진파',x,h*.79,size+1)
