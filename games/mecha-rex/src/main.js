@@ -242,7 +242,11 @@ function toggle(){
 action('camera',toggle)
 window.addEventListener('blur',pause)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
-document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&state==='play')pause()})
+document.addEventListener('pointerlockchange',()=>{
+ // A lock requested at launch can arrive after the pause menu opens.
+ if(document.pointerLockElement===hud&&state!=='play')document.exitPointerLock()
+ else if(!document.pointerLockElement&&state==='play')pause()
+})
 addEventListener('keydown',e=>{
  if(e.repeat)return
  if(state==='level'){

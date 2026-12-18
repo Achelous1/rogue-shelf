@@ -62,6 +62,7 @@ try{
    assert.equal(layout[0],layout[1]);assert.equal(layout[2],layout[3]);assert(layout[4]>100)
    if(width===844||width===390)await shot('sensitivity-'+width)
   }
+  await page.waitForFunction(()=>!document.pointerLockElement)
   await click('resume');await waitPlay()
   for(const third of [false,true]){
    if(third)await press('v')
