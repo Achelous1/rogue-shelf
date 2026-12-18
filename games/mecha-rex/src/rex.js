@@ -260,12 +260,12 @@ export function makeRex(){
   if(i%2===0)plate(tail,glow,0,y+r+.03,i+.37,.69*r,.04,.13,-.24+i*.03)
  }
  batch(root)
- return {root,equip(level){for(const {mount,i} of extra)mount.visible=i<level},animate(t,phase,moving,bite,pitch){
+ return {root,mouth(out){return head.localToWorld(out.set(0,-.94,-4.15))},equip(level){for(const {mount,i} of extra)mount.visible=i<level},animate(t,phase,moving,bite,pitch,breath=0){
   body.position.y=5.58+Math.sin(t*2.3)*.07+moving*.19*Math.cos(2*phase)-bite*.65
   body.rotation.z=Math.sin(phase)*.046*moving
   tail.rotation.y=.14*Math.sin(t*1.8)+moving*.09*Math.cos(phase)
   head.rotation.x=pitch*.6+.046*Math.cos(t*2)+bite*.22
-  jaw.rotation.x=-.28-.095*Math.cos(t*2)-bite*.35
+  jaw.rotation.x=-.28-.095*Math.cos(t*2)-bite*.35-breath*.38
   for(const {leg,shin,foot,s} of legs){
    let angle=s*Math.sin(phase)*moving*.4,lift=Math.max(0,s*Math.cos(phase))*moving
    leg.rotation.x=angle+.15*lift;shin.rotation.x=-.56*lift-angle*.36;foot.rotation.x=-leg.rotation.x-shin.rotation.x

@@ -1,3 +1,4 @@
+import {fireJet} from './fire-jet'
 import {billboards} from './billboards'
 import {collapses} from './collapse'
 import * as T from 'three'
@@ -17,6 +18,7 @@ export function FX(scene){
  gradient.addColorStop(0,'white');gradient.addColorStop(.42,'#ffffffaa');gradient.addColorStop(1,'#ffffff00')
  c.fillStyle=gradient;c.fillRect(0,0,128,128)
  let map=new T.CanvasTexture(tex)
+ const jet=fireJet(scene)
  const smoke=billboards(scene,map,175),flame=billboards(scene,map,175,true)
  function puff(p,size,life,fire){
   let o=pool.find(o=>!o.visible)
@@ -33,7 +35,7 @@ export function FX(scene){
    const batch=o.fire?flame:smoke
    batch.add(o.position,o.size*(.45+o.age),o.color,(1-o.age)*(o.fire?1:.62))
   }
-  smoke.flush();flame.flush()
+  smoke.flush();flame.flush();jet.flush()
  }
  function blast(p,s=1,big=false){
   if(p.y<4&&!big){
@@ -94,11 +96,11 @@ export function FX(scene){
  tick(0)
  function dispose(){
   ruins.dispose()
-  const unique=new Set([g,floor,char,map,marks,...beams.values(),chunk])
+  const unique=new Set([g,floor,char,map,jet.texture,marks,...beams.values(),chunk])
   scene.traverse(o=>{if(o.material)unique.add(o.material);if(o.geometry&&!o.isSprite)unique.add(o.geometry)})
   scene.clear();for(const r of unique)r.dispose()
  }
- return {flush,collapse:ruins.collapse,obscures:ruins.obscures,tick,blast,beam,puff,ring,dispose}
+ return {flush,breathe:jet.breathe,hiss:()=>cue('flame'),collapse:ruins.collapse,obscures:ruins.obscures,tick,blast,beam,puff,ring,dispose}
 }
 let ac,master,noise,muted=false
 export function sound(on){
@@ -125,6 +127,7 @@ function note(f,end,length,volume,type){
  g.connect(master);o.start();o.stop(t+length)
 }
 export function cue(kind){
+ if(kind==='flame'){note(1080,190,.36,.52,'noise');note(210,70,.31,.55,'noise')}
  if(kind==='rumble'){note(480,38,3.15,1.14,'noise');note(84,25,2.75,.8,'triangle')}
  if(kind==='steel'){note(1720,810,.102,.175,'sine');note(3200,490,.085,.47,'noise')}
  if(kind==='concrete'){note(1700,104,.115,.36,'noise');note(162,42,.11,.19,'triangle')}

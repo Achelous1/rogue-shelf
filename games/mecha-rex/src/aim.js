@@ -13,7 +13,7 @@ function softFloor(value,min,width){
  if(t>=width)return value
  return min+(t+width)**2/(4*width)
 }
-const cast=(s,start,dir,length)=>{
+export const cast=(s,start,dir,length)=>{
  const hit=s.city.trace(start,dir,length)
  return s.army?s.army.trace(start,dir,hit):hit
 }

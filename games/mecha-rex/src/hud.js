@@ -129,12 +129,15 @@ export function HUD(s,camera){
  rect(-2,-2,4,4,amber)
  if(s.target?.p&&!s.target.dead){
   const ratio=s.target.hp/s.target.max,color=ratio<.3?'#ff6654':amber
+  c.save()
+  if(s.flame.active)c.translate(0,-101)
   rect(-61,36,122,26,'#07111fd9')
   label('건물',-53,47,13,white,'KR','left')
   label(Math.ceil(s.target.hp)+' / '+s.target.max+' HP',53,47,15,color,'Raj,KR','right')
   rect(-61,59,122,3,'#404550');rect(-61,59,122*ratio,3,color)
+  c.restore()
  }
- if(s.combo>1&&s.timer>0)label('×'+s.combo+'  COMBO',0,-53,21,amber)
+ if(s.combo>1&&s.timer>0)label('×'+s.combo+'  COMBO',0,s.flame.active?49:-53,21,amber)
  if(s.eventT>0){c.globalAlpha=Math.min(1,s.eventT*3);label(s.event,0,73,17);c.globalAlpha=1}
  c.restore()
  // Heading tape
@@ -165,6 +168,11 @@ export function HUD(s,camera){
  }
  if(s.combat)status(0,'HP  '+s.hp+' / '+s.maxHp,'WAVE '+s.wave,s.hp/s.maxHp,s.hp<=35?'#ff685a':'#65f9cf')
  status(s.combat?1:0,'LV. '+s.level, s.xp+' / '+s.need+' XP',Math.min(1,s.xp/s.need),'#ffb14e')
+ if(s.flame.heat>0){
+  const f=s.flame
+  const title=f.cooling?'과열 · 냉각 중':f.outOfRange?'화염 · 사거리 밖':'화염 Lv.'+s.ranks.flame
+  status(s.combat?2:1,title,Math.round(f.heat*100)+'%',f.heat,f.cooling?'#ff6552':'#ff913c')
+ }
  c.restore()
  const R=mobile?35:Math.max(42,67*u),X=R+w*.092,Y=h*.075+R
  c.save();c.translate(X,Y);c.beginPath();c.arc(0,0,R,0,Math.PI*2);c.clip()
@@ -195,7 +203,7 @@ export function HUD(s,camera){
  }
  if(!mobile&&!matchMedia('(pointer:coarse)').matches){
   const size=Math.max(11,14*u)
-  label('V  시점 전환     P  일시 정지',w*.9,h*.075+49,size,white,'Raj, KR','right')
-  if(s.time<9&&!s.third)label('WASD  이동     좌클릭  기관포     우클릭  미사일     SPACE  지진파',x,h*.79,size+1)
+  label('R  화염     V  시점 전환     P  일시 정지',w*.9,h*.075+49,size,white,'Raj, KR','right')
+  if(s.time<9&&!s.third)label('WASD  이동     좌클릭  기관포     우클릭  미사일     R  화염     SPACE  지진파',x,h*.79,size+1)
  }
 }

@@ -38,6 +38,7 @@
 <symbol id="art-gun" viewBox="0 0 48 48"><path d="M5 31 25 11l11 11-20 20H5zM25 11l7-7 11 11-7 7M6 31l10 10m-5-15 10 10M18 25l8-8m-3 13 8-8M32 5l-3 8 6 6 8-4"/></symbol>
 <symbol id="art-rocket" viewBox="0 0 48 48"><path d="M12 28 30 10l13-5-4 13-19 18zM26 15 36 25M16 23l-9 1-4 5 9-1m12 4-1 9-5 4 2-9M6 42l7-7m-9 1 4-4m5 11 4-4"/></symbol>
 <symbol id="art-pulse" viewBox="0 0 48 48"><path d="M2 25h10l5-11 6 23 5-29 6 23 3-6h9M8 16a18 18 0 0 1 13-10M8 33a18 18 0 0 0 32 0M35 10l5 7"/></symbol>
+<symbol id="art-flame" viewBox="0 0 48 48"><path d="M23 3C26 14 8 15 8 29a16 16 0 0 0 32 0c0-7-3-12-6-15 1 6-3 9-5 10C33 15 29 8 23 3Z"/><path d="M24 25c-1 5-7 7-7 13a7 7 0 0 0 14 0c0-5-4-8-7-13Z"/></symbol>
 <symbol id="art-laser" viewBox="0 0 48 48"><path d="m6 7 11 9-3 5L4 13zM17 18l23 15M6 41l11-8-3-5L4 35zM17 31l23-15M40 20v9m-4-5h9M33 6l4 5m-1 25-3 6"/></symbol>
 <symbol id="art-bolt" viewBox="0 0 48 48"><path d="M30 3 9 27h13l-4 18 22-26H27zM8 13l8-7m17 35 8-9"/></symbol>
 <symbol id="art-nova" viewBox="0 0 48 48"><circle cx="24" cy="24" r="9"/><ellipse cx="24" cy="24" rx="21" ry="7" transform="rotate(-32 24 24)"/><ellipse cx="24" cy="24" rx="21" ry="7" transform="rotate(32 24 24)"/></symbol>
@@ -91,7 +92,7 @@
  <canvas id="hud"></canvas>
  <div id="touch">
   <div id="stick"><div></div></div>
-  <button data-key="Space">지진파</button><button data-key="missile">미사일</button><button data-key="gun">발사</button>
+  <button data-key="Space">지진파</button><button data-key="KeyR" aria-label="화염방사기"><svg aria-hidden="true"><use href="#art-flame"/></svg>화염</button><button data-key="missile">미사일</button><button data-key="gun">발사</button>
  </div>
  <div id="gameButtons"><button id="camera" aria-label="시점 전환 (V)" title="시점 전환 (V)"><svg><use href="#cam"/></svg></button><button id="stop" aria-label="일시 정지" title="일시 정지"><svg><use href="#pause"/></svg></button></div>
 </section>
@@ -111,14 +112,15 @@
  <div class="panel" id="help" hidden>
   <button id="close" aria-label="닫기"><svg><use href="#x"/></svg></button>
   <div class="tag">CONTROL GUIDE</div><h3>조작 방법</h3>
-  <p>일시 정지 메뉴에서 좌우와 상하 조준 감도를 따로 조절할 수 있습니다. 미니맵과 조준선 주변의 화살표로 측후방을 확인하세요. 건물을 조준하면 남은 HP가 표시됩니다. 레벨이 오르면 기관포 증설, 미사일 증설, 여진 등 강화 카드 3장 중 1장을 고르세요.</p>
+  <p>화염은 가까운 표적을 부채꼴로 공격합니다. 과열되면 식을 때까지 잠시 멈춥니다. 일시 정지 메뉴에서 좌우와 상하 조준 감도를 조절할 수 있습니다. 미니맵과 조준선 주변의 화살표로 측후방을 확인하세요. 건물을 조준하면 남은 HP가 표시됩니다. 레벨이 오르면 기관포 증설, 미사일 증설, 여진 등 강화 카드 3장 중 1장을 고르세요.</p>
   <div class="guide">
    <label>이동<kbd>W A S D</kbd></label><label>가속<kbd>Shift</kbd></label>
    <label>조준<kbd>마우스 / 방향키</kbd></label><label>기관포<kbd>좌클릭 / F</kbd></label>
    <label>미사일 연발<kbd>우클릭 / E</kbd></label><label>지진파<kbd>Space</kbd></label>
+   <label>화염방사기<kbd>R 누르기</kbd></label><label>냉각<kbd>R 떼기</kbd></label>
    <label>시점 전환<kbd>V</kbd></label><label>일시 정지<kbd>Esc / P</kbd></label>
   </div>
-  <p class="touchhelp">왼쪽 스틱으로 이동하고 화면을 드래그해 조준하세요. 발사 버튼을 누른 채 드래그하면 연사하면서 조준할 수 있습니다. 카메라 버튼으로 1인칭과 3인칭을 전환하세요.</p>
+  <p class="touchhelp">왼쪽 스틱으로 이동하고 화면을 드래그해 조준하세요. 발사 또는 화염 버튼을 누른 채 드래그하면 공격하면서 조준할 수 있습니다. 카메라 버튼으로 1인칭과 3인칭을 전환하세요.</p>
   <small data-site>© 2026 ROGUE SHELF · <a href="privacy-policy.html">개인정보처리방침</a><br></small>
   <small>지도 데이터 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · ODbL</small>
  </div>

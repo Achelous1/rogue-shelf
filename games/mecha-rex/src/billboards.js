@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 // Facing the camera in the vertex shader lets a cloud of particles use one draw.
-export function billboards(scene,map,limit,additive=false){
+export function billboards(scene,map,limit,additive=false,clearSight=false){
  const plain=new T.PlaneGeometry()
  const geo=new T.InstancedBufferGeometry()
  geo.setIndex(plain.index)
@@ -18,6 +18,7 @@ export function billboards(scene,map,limit,additive=false){
   vertexShader:`
    attribute vec4 centerSize,tint;
    attribute float spin;
+   ${clearSight?'varying vec2 screenPos;':''}
    varying vec2 st;
    varying vec4 color;
    void main(){
@@ -26,13 +27,16 @@ export function billboards(scene,map,limit,additive=false){
     float a=cos(spin),b=sin(spin);
     eye.xy+=mat2(a,b,-b,a)*position.xy*centerSize.w;
     gl_Position=projectionMatrix*eye;
+    ${clearSight?'screenPos=gl_Position.xy/gl_Position.w;':''}
    }`,
   fragmentShader:`
    uniform sampler2D tex;
+   ${clearSight?'varying vec2 screenPos;':''}
    varying vec2 st;
    varying vec4 color;
    void main(){
     gl_FragColor=texture2D(tex,st)*color;
+    ${clearSight?'gl_FragColor.a*=(.018+.982*smoothstep(.022,.19,length(screenPos)));':''}
     #include <colorspace_fragment>
    }`
  })
