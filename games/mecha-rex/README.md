@@ -36,6 +36,7 @@
 - 기관포 증설과 미사일 증설은 각각 3단계까지 강화할 수 있습니다. 기관포는 동시에 1~4발씩 발사하고 미사일은 한 번에 2·4·6·8발을 순차 발사합니다. 여진은 지진파를 쓴 위치에서 0.7초 후 원래 위력의 40~60%로 발생합니다.
 - 레벨업 화면에서 숫자 키 1, 2, 3 또는 화면의 카드로 강화 항목을 선택하세요. 선택하는 동안 게임이 정지합니다.
 - 기관포, 미사일, 지진파를 강화하거나 자동으로 작동하는 추적 레이저, 연쇄 번개, 플라스마 파동을 해금할 수 있습니다. 무기별 최고 레벨은 5입니다.
+- 자동 무기를 발사하면 화면 가장자리에 무기 이름이 잠깐 표시됩니다. 추적 레이저와 연쇄 번개는 첫 타격 방향에, 전방위 플라스마 파동은 여유 있는 쪽에 나타납니다. 타격 연출을 끄면 이름이 확대되거나 이동하지 않습니다.
 - 일시 정지 화면에서 현재 무장과 강화 내역을 확인할 수 있습니다. 다시 출격하면 초기 상태로 돌아갑니다.
 
 ## 개발
@@ -58,6 +59,7 @@ node survival-test.cjs touch
 node survival-test.cjs features
 node survival-test.cjs camera
 node survival-test.cjs aim
+node survival-test.cjs callouts
 node survival-test.cjs flame
 node survival-test.cjs sensitivity
 node upgrades-test.cjs

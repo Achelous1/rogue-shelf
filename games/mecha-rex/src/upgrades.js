@@ -1,3 +1,4 @@
+import {announce} from './callouts'
 import * as T from 'three'
 import {flameRange} from './flame'
 import {cue} from './effects'
@@ -23,7 +24,7 @@ const items={
 export function initProgress(s,combat){
  Object.assign(s,{combat,hp:100,maxHp:100,hurt:0,grace:0,hitFrom:0,wave:1,enemies:[],kills:0,level:1,xp:0,need:100,
   ranks:{barrels:0,salvo:0,echo:0,gun:1,missile:1,stomp:1,flame:1,laser:0,arc:0,nova:0,armor:0,memory:0,power:0,boost:0,repair:0},
-  auto:{laser:0,arc:0,nova:0},missileTime:2.5,stompTime:5})
+  callouts:[],auto:{laser:0,arc:0,nova:0},missileTime:2.5,stompTime:5})
 }
 export function award(s,o){
  const xp=o.enemy?(o.air?45:40):o.p?36+Math.round((o.max-22)*.68):o.kind==='차량'?10:o.human?2:4
@@ -100,6 +101,7 @@ export function automatic(s,dt,fx,damage,origin){
   let start=origin.clone().add(new V(-2*Math.cos(s.yaw),-1,2*Math.sin(s.yaw)))
   if(key==='nova'){
    fx.ring(origin,reach,0xcd70ff)
+   announce(s,key,items[key].name,targetPoint(candidates[0]))
    for(const o of candidates)damage(o,key)
    s.auto[key]=6-.55*(rank-1)
   }else{
@@ -109,6 +111,7 @@ export function automatic(s,dt,fx,damage,origin){
     const blocker=s.city.trace(start,delta.clone().normalize(),delta.length(),true)
     if(blocker.obj&&blocker.obj!==o)continue
     if(blocker.obj===o)end.copy(blocker.point)
+    if(!hits)announce(s,key,items[key].name,end)
     if(key==='laser'){
      fx.beam(start,end,.27,0x20eeff,.19);fx.beam(start,end,.12,0xffffff,.22)
      damage(o,key)

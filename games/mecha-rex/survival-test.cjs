@@ -30,7 +30,7 @@ const script=esbuild.buildSync({stdin:{contents:src.replaceAll('requestAnimation
 ;(async()=>{
 const b=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 try{
- const mobile=process.argv[2]==='touch'
+ const mobile=process.argv[2]==='touch'||(process.argv[2]==='callouts'&&process.argv[3]!=='desktop')
  const page=await b.newPage({hasTouch:mobile,viewport:mobile?{width:844,height:390}:{width:1280,height:720}})
  const errors=[]
  page.on('pageerror',e=>{console.error(e);errors.push(e)})
@@ -42,6 +42,37 @@ try{
  const tick=n=>page.evaluate(n=>sim.tick(n),n)
  const waitPlay=()=>page.waitForFunction(()=>sim.state==='play')
  await click('start');await shot('selectmode')
+ if(process.argv[2]==='callouts'){
+  await click('free');await waitPlay()
+  await tick(1)
+  const fire=side=>page.evaluate(side=>{
+   const {s,view}=sim
+   s.xp=0;s.need=1000
+   for(const key of ['laser','arc','nova']){
+    s.ranks[key]=1;s.auto[key]=0
+   }
+   // A durable test target on the specified side of the pilot.
+   const {x,z,yaw}=s,dx=Math.cos(yaw)*side*11-Math.sin(yaw)*15,dz=-Math.sin(yaw)*side*11-Math.cos(yaw)*15
+   s.enemies=[{x:x+dx,z:z+dz,enemy:true,max:100,hp:100,radius:2,mesh:{position:view.position.clone().set(x+dx,10,z+dz)}}]
+   sim.tick(3)
+   return s.callouts
+  },side)
+  for(const [width,height,side] of [[1280,720,-1],[390,844,1],[844,390,-1],[667,375,1],[568,320,1]]){
+   await page.setViewportSize({width,height})
+   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
+   const pops=await fire(side)
+   console.log(width,pops.map(p=>[p.name,p.side,p.slot]))
+   assert.equal(pops.length,3)
+   assert.equal(new Set(pops.map(p=>[p.side,p.slot].join())).size,3)
+   assert(pops.every(p=>p.side===(p.key==='nova'?-side:side)))
+   await shot('auto-'+width)
+   await tick(14)
+   assert.equal(await page.evaluate(()=>sim.s.callouts.length),0)
+   if(width===1280)await page.keyboard.press('v')
+  }
+  assert.equal(errors.length,0)
+  return
+ }
  if(process.argv[2]==='flame'){
   await click('free');await waitPlay()
   const read=()=>page.evaluate(()=>{const {heat,cooling,active}=sim.s.flame;return {heat,cooling,active}})
