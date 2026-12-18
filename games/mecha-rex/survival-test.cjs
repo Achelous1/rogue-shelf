@@ -13,6 +13,12 @@ window.sim={
  get maxPitch(){return maxPitch(s.third)},
  get fx(){return effects},
  damage,upgrade,
+ get drag(){return drag},
+ snout(){
+  render(performance.now())
+  const point=new V(0,10,-8).project(camera)
+  return {x:point.x,y:-point.y}
+ },
  startDrag(){startAim({clientX:0,clientY:680,pointerId:9})},
  advance(){step(1/60)},
  enhance(){
@@ -30,7 +36,7 @@ const script=esbuild.buildSync({stdin:{contents:src.replaceAll('requestAnimation
 ;(async()=>{
 const b=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 try{
- const mobile=process.argv[2]==='touch'||(process.argv[2]==='callouts'&&process.argv[3]!=='desktop')
+ const mobile=['touch','hangar'].includes(process.argv[2])||(process.argv[2]==='callouts'&&process.argv[3]!=='desktop')
  const page=await b.newPage({hasTouch:mobile,viewport:mobile?{width:844,height:390}:{width:1280,height:720}})
  const errors=[]
  page.on('pageerror',e=>{console.error(e);errors.push(e)})
@@ -41,6 +47,42 @@ try{
  const shot=async name=>{await page.waitForTimeout(180);await page.screenshot({path:'scratch/'+name+'.jpg',quality:90})}
  const tick=n=>page.evaluate(n=>sim.tick(n),n)
  const waitPlay=()=>page.waitForFunction(()=>sim.state==='play')
+ if(process.argv[2]==='hangar'){
+  await click('view')
+  await page.locator('#hangar').waitFor()
+  const session=await page.context().newCDPSession(page)
+  const touch=(type,x,y)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x,y,id:1}]:[]})
+  const snout=()=>page.evaluate(()=>sim.snout())
+  for(const mode of ['mouse','touch']){
+   const mouse=mode==='mouse'
+   const move=async(x,y)=>{
+    if(mouse)return page.mouse.move(x,y)
+    await touch('touchMove',x,y)
+    // Chromium can deliver touch moves on the next frame.
+    await page.waitForFunction(([x,y])=>sim.drag?.x===x&&sim.drag.y===y,[x,y])
+   }
+   if(mouse){await move(400,180);await page.mouse.down()}
+   else await touch('touchStart',400,180)
+   const start=await snout()
+   await move(460,180)
+   const right=await snout()
+   await move(460,226)
+   const down=await snout()
+   await move(400,226)
+   const left=await snout()
+   await move(400,180)
+   const up=await snout()
+   if(mouse)await page.mouse.up()
+   else await touch('touchEnd')
+   console.log(mode,{start,right,down,left,up})
+   assert(right.x>start.x&&left.x<down.x)
+   assert(down.y>right.y&&up.y<left.y)
+   assert(Math.hypot(up.x-start.x,up.y-start.y)<.001)
+  }
+  await click('back');await page.locator('#menu').waitFor()
+  assert.equal(errors.length,0)
+  return
+ }
  await click('start');await shot('selectmode')
  if(process.argv[2]==='callouts'){
   await click('free');await waitPlay()
