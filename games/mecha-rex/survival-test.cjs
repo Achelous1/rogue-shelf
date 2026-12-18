@@ -42,6 +42,47 @@ try{
  const tick=n=>page.evaluate(n=>sim.tick(n),n)
  const waitPlay=()=>page.waitForFunction(()=>sim.state==='play')
  await click('start');await shot('selectmode')
+ if(process.argv[2]==='flame'){
+  await click('free');await waitPlay()
+  const read=()=>page.evaluate(()=>{const {heat,cooling,active}=sim.s.flame;return {heat,cooling,active}})
+  await page.keyboard.down('r');await tick(14)
+  assert((await read()).active)
+  await shot('flame-fps')
+  await page.keyboard.press('v');await tick(12)
+  await shot('flame-tps')
+  await page.keyboard.up('r');await tick(2)
+  const stopped=await read()
+  assert(!stopped.active&&stopped.heat>0)
+  await tick(51)
+  assert.equal((await read()).heat,0)
+  await page.keyboard.down('r');await tick(62)
+  const hot=await read()
+  assert(hot.cooling&&!hot.active)
+  await shot('flame-hot')
+  await page.keyboard.up('r');await tick(50)
+  assert.equal((await read()).heat,0)
+  await page.evaluate(()=>{
+   const tower=sim.town.blocks.find(o=>o.p[0][0]===-37.2&&o.h===75)
+   Object.assign(sim.s,{x:5,z:6,pitch:.16,yaw:Math.atan2(5-tower.x,6-tower.z)})
+  })
+  await tick(1)
+  const hp=()=>page.evaluate(()=>sim.town.blocks.find(o=>o.p[0][0]===-37.2&&o.h===75).hp)
+  const before=await hp()
+  await page.keyboard.down('r');await tick(11)
+  assert.equal(await hp(),before)
+  assert(await page.evaluate(()=>sim.s.flame.outOfRange))
+  await page.evaluate(()=>{
+   const {s}=sim
+   s.x-=Math.sin(s.yaw)*36;s.z-=Math.cos(s.yaw)*36
+  })
+  await tick(11)
+  await shot('flame-wall')
+  await page.keyboard.up('r')
+  console.log('Tower HP',before,await hp())
+  assert((await hp())<before)
+  assert.equal(errors.length,0)
+  return
+ }
  if(process.argv[2]==='sensitivity'){
   const press=key=>page.keyboard.press(key)
   const values=()=>page.locator('#sensitivity output').allTextContents()
@@ -283,6 +324,19 @@ try{
   }
   assert.equal(errors.length,0)
   console.log('Movement, held fire, drag, release, cancellation and tap passed.')
+  for(const [width,height] of [[390,844],[844,390]]){
+   await page.setViewportSize({width,height})
+   const fire=await point('[data-key=KeyR]',4)
+   const start=await read()
+   await touch('touchStart',fire);await tick(2)
+   await touch('touchMove',{...fire,x:fire.x+36,y:fire.y-22})
+   await page.waitForFunction(yaw=>sim.s.yaw<yaw-.1,start.yaw)
+   await tick(3)
+   assert(await page.evaluate(()=>sim.s.flame.active))
+   await shot('flame-'+width)
+   await touch('touchEnd');await tick(2)
+   assert(!(await page.evaluate(()=>sim.s.flame.active)))
+  }
   await page.locator('#stop').tap()
   const slider=await page.locator('#aimY').boundingBox()
   await page.touchscreen.tap(Math.round(slider.x+slider.width*.23),Math.round(slider.y+slider.height/2))

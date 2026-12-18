@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {flameRange} from './flame'
 import {cue} from './effects'
 const V=T.Vector3
 const mods=['barrels','salvo','echo']
@@ -9,6 +10,7 @@ const items={
  gun:{name:'쌍열 기관포',icon:'gun',text:()=>'탄환 피해와 연사 속도 증가'},
  missile:{name:'다연장 미사일',icon:'rocket',text:n=>'폭발 반경 '+(17+4*(n-2))+' → '+(17+4*(n-1))+'m · 재장전 단축'},
  stomp:{name:'지진파',icon:'pulse',text:n=>'충격 반경 '+(34+5*(n-2))+' → '+(34+5*(n-1))+'m · 재사용 시간 단축'},
+ flame:{name:'화염방사기',icon:'flame',text:n=>'사거리 '+flameRange(n-1)+' → '+flameRange(n)+'m · 연속 피해 증가'},
  laser:{name:'추적 레이저',icon:'laser',text:n=>n===1?'1.5초마다 적을 우선 조준해 레이저 발사':'빔 피해 증가 · 발사 간격 단축'},
  arc:{name:'연쇄 번개',icon:'bolt',text:n=>n===1?'3초마다 주변 표적 3개에 번개가 연속으로 적중':'연쇄 표적 '+(n+1)+' → '+(n+2)+'개 · 피해 증가'},
  nova:{name:'플라스마 파동',icon:'nova',text:n=>n===1?'6초마다 반경 28m 안의 모든 표적을 자동 공격':'파동 반경 '+(18+5*n)+' → '+(23+5*n)+'m · 피해 증가'},
@@ -20,7 +22,7 @@ const items={
 }
 export function initProgress(s,combat){
  Object.assign(s,{combat,hp:100,maxHp:100,hurt:0,grace:0,hitFrom:0,wave:1,enemies:[],kills:0,level:1,xp:0,need:100,
-  ranks:{barrels:0,salvo:0,echo:0,gun:1,missile:1,stomp:1,laser:0,arc:0,nova:0,armor:0,memory:0,power:0,boost:0,repair:0},
+  ranks:{barrels:0,salvo:0,echo:0,gun:1,missile:1,stomp:1,flame:1,laser:0,arc:0,nova:0,armor:0,memory:0,power:0,boost:0,repair:0},
   auto:{laser:0,arc:0,nova:0},missileTime:2.5,stompTime:5})
 }
 export function award(s,o){
@@ -32,7 +34,7 @@ export function award(s,o){
 function choose(list){return list[Math.floor(Math.random()*list.length)]}
 export function offers(s){
  const ranks=s.ranks
- const active=['gun','missile','stomp','laser','arc','nova'].filter(k=>ranks[k]>0&&ranks[k]<5)
+ const active=['gun','missile','stomp','flame','laser','arc','nova'].filter(k=>ranks[k]>0&&ranks[k]<5)
  const available=mods.filter(k=>ranks[k]<3)
  const locked=['laser','arc','nova'].filter(k=>!ranks[k])
  const extras=['power','memory']

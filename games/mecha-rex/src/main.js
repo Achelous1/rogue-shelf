@@ -1,5 +1,6 @@
 import {aimView,maxPitch} from './aim'
 import {motion,motionBlur} from './impact'
+import {flamethrower,flameRange} from './flame'
 import {missiles} from './missiles'
 import {damageAmount} from './damage'
 import {army} from './army'
@@ -179,6 +180,7 @@ function reset(){
  aimTilt=aimPitch=0
  initProgress(s,combat);rex.equip(0)
  if(combat)s.army=army(s,effects,damage)
+ s.flame=flamethrower()
  s.rockets=missiles(s,effects,damage);s.missileFlash=0
  $('frame').hidden=false;scene=cityScene;scene.add(rex.root);rex.root.visible=false
 }
@@ -311,7 +313,7 @@ for(let b of document.querySelectorAll('#touch button')){
   heldButtons.set(b,e.pointerId);b.classList.add('held')
   controls[key]=tapped[key]=true
   // Capture keeps the finger in control even after it slides outside the fire button.
-  if(key==='gun')startAim(e)
+  if(key==='gun'||key==='KeyR')startAim(e)
  }
  b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{
   if(heldButtons.get(b)!==e.pointerId)return
@@ -430,6 +432,7 @@ function step(dt){
  const {dir,hit,sight=hit}=aimView(s,camera,origin,pitch,dt)
  s.target=hit.obj?.p&&hit.obj.hp===hit.obj.max&&effects.obscures(origin,hit.point)?null:hit.obj
  s.aimPoint=sight.point
+ s.flame.tick(s,dt,!!key('KeyR'),origin,dir,hit,damage,effects)
  if((key('gun')||key('KeyF'))&&!s.gun){
   s.gun=.104/(1+.15*(s.ranks.gun-1));s.recoil=.013;s.shots++
   const n=1+s.ranks.barrels
@@ -460,7 +463,15 @@ function step(dt){
  }
  town.move(dt,s.time,s.x,s.z,lean(),s.yaw,s.third);tapped={}
  rex.root.position.set(s.x,elevation,s.z);rex.root.rotation.y=s.yaw;rex.root.visible=s.third
- if(s.third)rex.animate(s.time,s.phase,move,s.bite,pitch+s.recoil)
+ if(s.third||s.flame.active)rex.animate(s.time,s.phase,move,s.bite,pitch+s.recoil,s.flame.open)
+ if(s.flame.active){
+  const reach=flameRange(s.ranks.flame)
+  const end=hit.dist<reach?hit.point:origin.clone().addScaledVector(dir,reach)
+  const mouth=rex.mouth(new V())
+  // Close cover can be nearer than the animated snout.
+  if(mouth.distanceTo(origin)>hit.dist)mouth.lerpVectors(origin,end,.42)
+  effects.breathe(mouth,end,s.time,s.yaw,s.third,dt)
+ }
  s.impact.update(s,camera,dt,move,side,forward,aimTilt,aimPitch)
  aimTilt*=Math.exp(-6*dt);aimPitch*=Math.exp(-6*dt)
  sun.position.set(s.x+42,220,s.z-92);sun.target.position.set(s.x,0,s.z)

@@ -91,8 +91,8 @@ export function motion(){
    }
    wrist(left,-1,tilt*9+step,2.6*lift,Math.max(l*amount,s.missileFlash>0?.85:0))
    wrist(right,1,aimX*11+tilt*2,aimY*3,Math.max(r*amount,s.gun>.035?.85:0))
-   frame.style.setProperty('--left',Math.min(.78,l*amount).toFixed(2))
-   frame.style.setProperty('--right',Math.min(.78,r*amount).toFixed(2))
+   frame.style.setProperty('--left',Math.min(.78,(l+s.flame.open*.46)*amount).toFixed(2))
+   frame.style.setProperty('--right',Math.min(.78,(r+s.flame.open*.46)*amount).toFixed(2))
   }
   const fade=Math.exp(-dt*21)
   l*=fade;r*=fade

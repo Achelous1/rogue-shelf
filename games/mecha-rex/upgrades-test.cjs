@@ -1,5 +1,5 @@
 const {buildSync}=require('esbuild'),assert=require('node:assert/strict')
-const src=buildSync({stdin:{contents:"export * from './upgrades';export * from './damage'",resolveDir:__dirname+'/src'},format:'cjs',bundle:true,write:false,platform:'node',external:['three']}).outputFiles[0].text
+const src=buildSync({stdin:{contents:"export * from './flame';export * from './upgrades';export * from './damage'",resolveDir:__dirname+'/src'},format:'cjs',bundle:true,write:false,platform:'node',external:['three']}).outputFiles[0].text
 const m={exports:{}}
 new Function('module','require',src)(m,require)
 const {initProgress,offers,award,upgrade,automatic,damageAmount}=m.exports
@@ -17,7 +17,7 @@ for(const combat of [false,true]){
   upgrade(run,card.key)
   assert(run.hp<=run.maxHp)
  }
- for(const name of ['laser','arc','nova','missile','stomp','gun'])assert.equal(run.ranks[name],5)
+ for(const name of ['laser','arc','nova','missile','stomp','gun','flame'])assert.equal(run.ranks[name],5)
  assert(run.stompTime<5&&run.missileTime<2.5)
  if(combat){
   run.hp=2
@@ -44,7 +44,7 @@ console.log('Checked both modes, 100 card draws per mode, repairs, cooldowns, an
 
 for(const max of [9,12,18,45]){
  const target={enemy:true,max}
- const first={gun:1,laser:2.5,stomp:4,missile:5,splash:3,ram:4,nova:3,arc:2}
+ const first={flame:1.1,gun:1,laser:2.5,stomp:4,missile:5,splash:3,ram:4,nova:3,arc:2}
  for(const [weapon,amount] of Object.entries(first)){
   for(let level=1;level<=5;level++)for(const power of [0,1,5,100]){
    const ranks={power,missile:level,[weapon]:level}
@@ -55,7 +55,7 @@ for(const max of [9,12,18,45]){
   }
  }
 }
-for(const [key,base,step] of [['gun',1,1],['laser',7,4],['missile',19,5],['splash',12,4],['stomp',20,4],['arc',6,2],['nova',11,4]]){
+for(const [key,base,step] of [['flame',1.6,.55],['gun',1,1],['laser',7,4],['missile',19,5],['splash',12,4],['stomp',20,4],['arc',6,2],['nova',11,4]]){
  for(let i=1;i<=5;i++)assert.equal(damageAmount({},key,{[key]:i,missile:i,power:0}),base+step*(i-1))
 }
 console.log('Checked armour caps for ranks 1-5 with power boosts, plus unchanged city damage.')
@@ -79,3 +79,25 @@ for(const mode of [false,true]){
  }
 }
 console.log('Weapon modifications, level limits and full-volley caps passed.')
+
+const {flamethrower,flameRange}=m.exports
+assert.equal(flameRange(1),45);assert.equal(flameRange(5),65)
+for(const fps of [20,30,60,120]){
+ const wall={},tank={enemy:true},origin=new Vector3(),dir=new Vector3(0,0,-1)
+ const state={yaw:0,impact:{kick(){}},city:{trace(o,d,r){
+  const distance=-20/d.z
+  return distance<r?{obj:wall,dist:distance,point:d.clone().multiplyScalar(distance)}:{dist:r}
+ }},army:{trace(o,d,hit){return hit.dist>30?{obj:tank,dist:30}:hit}}}
+ initProgress(state,true)
+ const fire=flamethrower(),hit=state.city.trace(origin,dir,45)
+ let count=0
+ const tick=held=>fire.tick(state,1/fps,held,origin,dir,hit,(o,weapon)=>{
+  assert.equal(o,wall);assert.equal(weapon,'flame');count++
+ },{puff(){},hiss(){}})
+ for(let i=0;i<3*fps;i++)tick(true)
+ assert.equal(count,25);assert(fire.cooling)
+ for(let i=0;i<2.4*fps;i++)tick(false)
+ assert.equal(count,25);assert(!fire.cooling&&!fire.active&&!fire.heat)
+ tick(true);assert.equal(count,26)
+}
+console.log('Flame reached the wall once per pulse, shielded the tank and cooled at all frame rates.')
