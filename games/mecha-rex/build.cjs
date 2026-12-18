@@ -10,10 +10,3 @@ const page=fs.readFileSync('../../mecha-rex.html','utf8')
  .replace(/^.*data-site.*$/gm,'')
  .replace(/<link rel="preload".*?>/,'').replace(/<link rel="stylesheet".*?>/,()=>'<style>'+css+'</style>').replace(/<script src="games\/mecha-rex\/public\/app.js".*?<\/script>/,()=>'<script>'+read('app.js').replace(/<\/script/gi,'<\\/script')+'</script>\n<!--\n'+notices+'\n-->')
 fs.writeFileSync('Mecha-Rex.html',page)
-require('child_process').execFileSync('python3',['-c',`
-from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
-from pathlib import Path
-with ZipFile('public/Mecha-Rex.zip','w') as z:
- for name in ('Mecha-Rex.html', 'README.txt'):
-  z.writestr(ZipInfo(name),Path(name).read_bytes(),compress_type=ZIP_DEFLATED,compresslevel=9)
-`])

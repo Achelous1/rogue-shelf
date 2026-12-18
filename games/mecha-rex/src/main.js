@@ -1,4 +1,4 @@
-import {aimView} from './aim'
+import {aimView,maxPitch} from './aim'
 import {motion,motionBlur} from './impact'
 import {missiles} from './missiles'
 import {damageAmount} from './damage'
@@ -213,7 +213,7 @@ function select(index){
  else resume()
 }
 function toggle(){
- s.third=!s.third;$('frame').hidden=s.third
+ s.third=!s.third;s.pitch=Math.min(s.pitch,maxPitch(s.third));$('frame').hidden=s.third
  message(s.third?'3인칭  ·  추적 시점':'1인칭  ·  조종석 시점');cue('click')
 }
 action('camera',toggle)
@@ -240,7 +240,7 @@ addEventListener('keydown',e=>{
 })
 addEventListener('keyup',e=>controls[e.code]=false)
 function look(dx,dy){
- aimTilt=clamp(aimTilt+dx*5,-1,1);aimPitch=clamp(aimPitch+dy*5,-1,1);s.yaw-=dx;s.pitch=clamp(s.pitch-dy,-1.37,1.16)
+ aimTilt=clamp(aimTilt+dx*5,-1,1);aimPitch=clamp(aimPitch+dy*5,-1,1);s.yaw-=dx;s.pitch=clamp(s.pitch-dy,-1.37,maxPitch(s.third))
 }
 function startAim(e){
  drag={x:e.clientX,y:e.clientY,id:e.pointerId}
@@ -263,7 +263,10 @@ addEventListener('pointermove',e=>{
  if(state==='play'&&document.pointerLockElement){look(e.movementX*.00235,e.movementY*.00235);return}
  if(!drag||drag.id!==e.pointerId)return
  let dx=e.clientX-drag.x,dy=e.clientY-drag.y
- if(state==='play')look(dx*.005,dy*.005)
+ if(state==='play'){
+  const sensitivity=e.pointerType==='mouse' ? .00235 : .005
+  look(dx*sensitivity,dy*sensitivity)
+ }
  if(state==='hangar'){angle-=dx*.009;orbit=clamp(orbit+dy*.006,-.12,1.1)}
  drag.x=e.clientX;drag.y=e.clientY
 })
@@ -386,7 +389,7 @@ function step(dt){
   for(let i=0;i<12;i++)effects.blast(new V(s.x+9*Math.sin(i*.524),.2,s.z+9*Math.cos(i*.524)),2.6)
   for(let o of targets(s,new V(s.x,0,s.z),radius))damage(o,'stomp')
  }
- const move=Math.min(1,s.speed/13),pitch=s.pitch+s.recoil
+ const move=Math.min(1,s.speed/13),pitch=s.pitch
  const elevation=town.ground.height(s.x,s.z)
  const origin=new V(s.x,elevation+10.9+Math.sin(s.time*2)*.06+move*.22*Math.cos(s.phase*2),s.z)
  const center=origin.clone();center.y=elevation+7
@@ -429,7 +432,7 @@ function step(dt){
  }
  town.move(dt,s.time,s.x,s.z,lean(),s.yaw,s.third);tapped={}
  rex.root.position.set(s.x,elevation,s.z);rex.root.rotation.y=s.yaw;rex.root.visible=s.third
- if(s.third)rex.animate(s.time,s.phase,move,s.bite,pitch)
+ if(s.third)rex.animate(s.time,s.phase,move,s.bite,pitch+s.recoil)
  s.impact.update(s,camera,dt,move,side,forward,aimTilt,aimPitch)
  aimTilt*=Math.exp(-6*dt);aimPitch*=Math.exp(-6*dt)
  sun.position.set(s.x+42,220,s.z-92);sun.target.position.set(s.x,0,s.z)
