@@ -356,6 +356,23 @@ try{
  }
  if(mobile){
   await click('free');await waitPlay()
+  for(const [width,height] of [[320,568],[568,320],[390,844],[768,1024],[1024,768],[844,390]]){
+   await page.setViewportSize({width,height})
+   const buttons=await page.locator('#touch button').evaluateAll(nodes=>nodes.map(button=>{
+    const {left,top,right,bottom,width,height}=button.getBoundingClientRect()
+    const hit=document.elementFromPoint(left+width/2,top+height/2)
+    return {key:button.dataset.key,left,top,right,bottom,reachable:button.contains(hit)}
+   }))
+   assert.equal(buttons.length,4)
+   for(const [i,a] of buttons.entries()){
+    assert(a.reachable&&a.left>=0&&a.top>=0&&a.right<=width&&a.bottom<=height,`${a.key} unreachable at ${width}x${height}`)
+    for(const b of buttons.slice(i+1)){
+     assert(Math.max(a.left-b.right,b.left-a.right,a.top-b.bottom,b.top-a.bottom)>=8,
+      `${a.key} too close to ${b.key} at ${width}x${height}`)
+    }
+   }
+  }
+  console.log('All four weapon buttons are separated and reachable in portrait and landscape.')
   const active=()=>page.evaluate(()=>sim.fx.root.children.filter(o=>o.name==='missile'&&o.visible).length)
   await page.locator('[data-key=missile]').tap()
   await tick(1);assert.equal(await active(),1)
