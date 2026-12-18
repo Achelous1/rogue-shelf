@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="paw.png"><title>픽셀 고양이 키우기 — ROGUE SHELF</title>
+<meta name="description" content="나만의 픽셀 고양이를 입양하고 밥을 주고 놀아 주세요. 돌봄 기록은 이 브라우저에 자동으로 저장됩니다.">
+<link rel="stylesheet" href="style.css">
+<body>
+<main id="room">
+<div id="dust"></div>
+<div id="cat" role="button" tabindex="0" aria-label="고양이 쓰다듬기">
+<div id="bubble"><img src="heart.png" alt="하트"></div>
+<div id="sprite"><img id="tail" alt=""><img id="bodyImg" alt=""><div id="head"><img id="face" alt=""><img id="eyes" src="eyes.png" alt=""></div></div>
+</div>
+<div id="toy" hidden></div>
+</main>
+<div id="controls"><button id="audioBtn" aria-label="효과음"></button><button id="options" aria-label="설정"><img src="settings.png" alt=""></button></div>
+<section id="adopt">
+<h1 class="panel"><img src="paw.png">고양이 입양하기<img src="paw.png"></h1>
+<button class="arrow" id="prev" aria-label="이전 무늬"></button><button class="arrow" id="next" aria-label="다음 무늬"></button>
+<form id="picker" class="panel">
+<div id="choices"></div>
+<div class="row"><label for="nickname">이름</label><input id="nickname" maxlength="8" value="모찌" autocomplete="off"><button class="primary">입양하기 <span>▶</span></button></div>
+</form>
+</section>
+<section id="home" hidden>
+<button id="openShop"><i class="coin">★</i><span id="coins">0</span><b>상점</b></button>
+<div id="gain" aria-live="polite"></div>
+<div class="panel" id="stats"><strong id="nameTag"></strong><small id="day"></small>
+<div>포만감 <meter max="100"></meter></div><div>행복도 <meter max="100"></meter></div><div>청결도 <meter max="100"></meter></div>
+<div class="bond">호감도 <span>♥ <b id="bond">0</b></span></div></div>
+<button id="bowl" aria-label="밥그릇"><i class="item"></i></button>
+<button id="tray" aria-label="화장실"><i class="item"></i></button>
+<div id="actions"></div>
+</section>
+<output hidden></output>
+<dialog class="panel"><form method="dialog"><button id="close" aria-label="닫기">×</button><h2>설정</h2>
+<div id="rename"><label>이름 <input maxlength="8" id="newName"></label><button id="change">변경</button></div>
+<p><a href="../../">← ROGUE SHELF 목록으로</a></p>
+<p id="saveInfo"></p>
+<details><summary>고양이와 지내는 법</summary><p>얼굴을 눌러 볼을 쓰다듬어 주세요. 몸을 낮추고 피하면 잠시 쉬게 해 주세요.</p><p>바닥에서 장난감을 천천히 움직이다 멈춰 보세요. 레이저 놀이는 깃털 잡기로 마무리해요.</p><p>식사는 조금씩, 화장실은 고양이가 모래를 덮고 나온 뒤 치워 주세요. 게임 속 시간은 빠르게 흘러요.</p></details>
+<button id="reset" type="button">새로 입양하기</button></form></dialog>
+<dialog id="shop" class="panel" aria-labelledby="shopTitle">
+<button id="shopClose" aria-label="상점 닫기">×</button>
+<h2 id="shopTitle">고양이 상점</h2>
+<div class="wallet"><i class="coin">★</i><span id="balance"></span></div>
+<p id="shopMessage" aria-live="polite"></p>
+<div id="shelf"></div>
+<details><summary>호감도와 코인 얻는 법</summary>
+<p>밥을 먹으면 +4, 화장실을 치우면 +5, 장난감을 잡으면 +3, 기분 좋게 쓰다듬으면 +1이에요. 놀이 보상은 8초, 쓰다듬기 보상은 25초마다 받을 수 있어요.</p>
+<p>호감도 1마다 2코인을 받아요. 기존 호감도 20마다 돌봄 한 번에 보너스 1코인을 더 받아요 (최대 5코인). 코인을 써도 호감도는 그대로예요.</p>
+</details></dialog>
+<script src="shop.js" defer></script><script src="game.js" defer></script></body></html>
