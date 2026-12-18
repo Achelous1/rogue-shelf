@@ -41,7 +41,7 @@ try{
  const errors=[]
  page.on('pageerror',e=>{console.error(e);errors.push(e)})
  page.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,500))})
- await page.route('**/app.js',r=>r.fulfill({contentType:'application/javascript',body:script}))
+ await page.route(/\/app\.js(?:\?.*)?$/,r=>r.fulfill({contentType:'application/javascript',body:script}))
  await page.goto('http://127.0.0.1:3031/mecha-rex.html')
  const click=id=>page.locator('#'+id).click()
  const shot=async name=>{await page.waitForTimeout(180);await page.screenshot({path:'scratch/'+name+'.jpg',quality:90})}
@@ -417,6 +417,17 @@ try{
   for(const [width,height] of [[390,844],[844,390]]){
    await page.setViewportSize({width,height})
    const fire=await point('[data-key=KeyR]',4)
+   // A tap shorter than one frame must still show a burst, then stop.
+   const flame=()=>page.evaluate(()=>sim.s.flame.active)
+   await page.locator('[data-key=KeyR] svg').evaluate(svg=>{
+    const r=svg.getBoundingClientRect()
+    if(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)!==svg.parentElement)throw Error('Flame icon intercepted touch')
+   })
+   await touch('touchStart',fire);await touch('touchEnd')
+   await tick(4);assert(await flame())
+   await tick(2);assert(!(await flame()))
+   await touch('touchStart',fire);await tick(1);await touch('touchCancel')
+   await tick(1);assert(!(await flame()))
    const start=await read()
    await touch('touchStart',fire);await tick(2)
    await touch('touchMove',{...fire,x:fire.x+36,y:fire.y-22})

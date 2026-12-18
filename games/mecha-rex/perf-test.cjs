@@ -100,7 +100,7 @@ const code=esbuild.buildSync({stdin:{contents:src.replaceAll('requestAnimationFr
  const errors=[]
  page.on('pageerror',e=>errors.push(String(e)))
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
- await page.route('**/app.js',r=>r.fulfill({contentType:'application/javascript',body:code}))
+ await page.route(/\/app\.js(?:\?.*)?$/,r=>r.fulfill({contentType:'application/javascript',body:code}))
  await page.goto('http://127.0.0.1:3031/mecha-rex.html')
  await page.locator('#start').click()
  await page.locator('#survival').click()

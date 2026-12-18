@@ -14,6 +14,7 @@ const $=id=>document.getElementById(id),V=T.Vector3,clamp=T.MathUtils.clamp
 let combat=true,selection=[],state='menu',renderer,rex,scene,camera,stage,cityScene,sun,effects,s,controls={},tapped={},enabled=true,drag=null,stick=[0,0],angle=-.48,zoom=1,orbit=.14,auto=true,scale=1,prev=performance.now()
 const world=$('world'),hud=$('hud'),nav=document.querySelector('nav')
 const heldButtons=new Map()
+let flameBurst=0
 const pointer=matchMedia('(pointer:coarse)')
 const touch=()=>pointer.matches||innerWidth<700
 for(let i=0;i<56;i++){
@@ -31,7 +32,7 @@ function screen(next){
  $('loading').hidden=next!=='loading'
  nav.hidden=['play','loading','level','modes'].includes(next)
  for(const button of heldButtons.keys())button.classList.remove('held')
- heldButtons.clear()
+ heldButtons.clear();flameBurst=0
  controls={};tapped={};drag=null;stick=[0,0];$('stick').firstChild.style.transform=''
  if(next!=='play'&&document.pointerLockElement)document.exitPointerLock()
 }
@@ -312,6 +313,8 @@ for(let b of document.querySelectorAll('#touch button')){
   b.setPointerCapture(e.pointerId)
   heldButtons.set(b,e.pointerId);b.classList.add('held')
   controls[key]=tapped[key]=true
+  // A quick tap can start and finish between frames. Give it two flame pulses.
+  if(key==='KeyR'&&!s.flame.cooling)flameBurst=.24
   // Capture keeps the finger in control even after it slides outside the fire button.
   if(key==='gun'||key==='KeyR')startAim(e)
  }
@@ -319,7 +322,10 @@ for(let b of document.querySelectorAll('#touch button')){
   if(heldButtons.get(b)!==e.pointerId)return
   heldButtons.delete(b);b.classList.remove('held')
   controls[key]=false
-  if(e.type==='pointercancel')tapped[key]=false
+  if(e.type!=='pointerup'){
+   tapped[key]=false
+   if(key==='KeyR')flameBurst=0
+  }
   if(drag?.id===e.pointerId)drag=null
  }
 }
@@ -432,7 +438,8 @@ function step(dt){
  const {dir,hit,sight=hit}=aimView(s,camera,origin,pitch,dt)
  s.target=hit.obj?.p&&hit.obj.hp===hit.obj.max&&effects.obscures(origin,hit.point)?null:hit.obj
  s.aimPoint=sight.point
- s.flame.tick(s,dt,!!key('KeyR'),origin,dir,hit,damage,effects)
+ s.flame.tick(s,dt,!!key('KeyR')||flameBurst>0,origin,dir,hit,damage,effects)
+ flameBurst=s.flame.cooling?0:Math.max(0,flameBurst-dt)
  if((key('gun')||key('KeyF'))&&!s.gun){
   s.gun=.104/(1+.15*(s.ranks.gun-1));s.recoil=.013;s.shots++
   const n=1+s.ranks.barrels
