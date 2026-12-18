@@ -10,6 +10,7 @@ window.sim={
  get town(){return town},
  get options(){return selection},
  get view(){return camera},
+ get maxPitch(){return maxPitch(s.third)},
  get fx(){return effects},
  damage,upgrade,
  startDrag(){startAim({clientX:0,clientY:680,pointerId:9})},
@@ -52,7 +53,9 @@ try{
    for(const third of [true,false]){
     s.third=third
     for(const yaw of [.373,1.67,3.38]){
-     s.yaw=yaw;s.pitch=-1.28
+     s.yaw=yaw;s.pitch=-1.28;s.clearance=undefined
+     const previous=view.position.clone(),reference=previous.clone()
+     let maxTravel=0,reversePixels=0
      let last,maxStep=0,maxPixel=0,backwards=0,blocked=0,offAxis=0,span=0
      if(!locked)sim.startDrag()
      let y=680
@@ -61,7 +64,14 @@ try{
       const dy=up?-4:4
       y+=dy
       window.dispatchEvent(new PointerEvent('pointermove',{pointerId:9,pointerType:'mouse',movementY:dy,clientY:y}))
+      // Measuring rotation alone misses a camera snap along the boom.
+      previous.copy(view.position)
+      reference.copy(previous).addScaledVector(direction,50)
       sim.advance()
+      if(i){
+       maxTravel=Math.max(maxTravel,previous.distanceTo(view.position))
+       reversePixels=Math.max(reversePixels,(up?1:-1)*innerHeight*.5*reference.project(view).y)
+      }
       view.getWorldDirection(direction)
       const angle=Math.asin(direction.y)
       const {hit,sight,origin}=s.shotTest
@@ -78,23 +88,23 @@ try{
       }
       last=angle
      }
-     stats.push({third,yaw,locked,maxStep,maxPixel,backwards,blocked,offAxis,span})
+     stats.push({third,yaw,locked,maxStep,maxPixel,backwards,blocked,offAxis,span,maxTravel,reversePixels})
     }
    }
    return stats
   })
   console.table(results)
-  assert(results.every(r=>r.maxPixel<.1&&r.maxStep<.025&&r.backwards===0&&r.span>1.9&&r.offAxis===0))
+  assert(results.every(r=>r.maxPixel<.1&&r.maxStep<.00941&&r.maxTravel<.4&&r.reversePixels<.1&&r.backwards===0&&r.span>1.9&&r.offAxis===0))
   assert.equal(errors.length,0)
   return
  }
  if(process.argv[2]==='camera'){
   await click('survival');await waitPlay()
   await tick(1);await page.keyboard.press('v')
-  for(const [yaw,pitch,label] of [[.373,-.109,'front'],[1.7,-.25,'turn'],[3.2,.16,'up'],[.373,.91,'sky'],[.373,1.16,'high'],[.373,-1.2,'ground']]){
+  for(const [yaw,pitch,label] of [[.373,-.109,'front'],[1.7,-.25,'turn'],[3.2,.16,'up'],[.373,.63,'sky'],[.373,1.16,'high'],[.373,-1.2,'ground']]){
    const measured=await page.evaluate(([yaw,pitch])=>{
     const {s,view}=sim
-    Object.assign(s,{yaw,pitch})
+    Object.assign(s,{yaw,pitch:Math.min(pitch,sim.maxPitch)})
     sim.tick()
     const dx=view.position.x-s.x,dz=view.position.z-s.z
     const body=view.position.clone().set(s.x,6,s.z).project(view)

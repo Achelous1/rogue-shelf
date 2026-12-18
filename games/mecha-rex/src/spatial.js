@@ -54,7 +54,7 @@ export function spatial(blocks,props,actors,ground,floorHit){
   }
   return result
  }
- function trace(origin,dir,range=490,wallsOnly=false){
+ function trace(origin,dir,range=490,wallsOnly=false,buildingsOnly=false){
   ray.set(origin,dir)
   const id=++stamp
   let dist=range,obj
@@ -67,7 +67,7 @@ export function spatial(blocks,props,actors,ground,floorHit){
    const entry=grid.get(key(x,z))
    if(entry){
     for(const o of entry.solid){
-     if(o.dead||o.visit===id)continue
+     if(o.dead||o.visit===id||(buildingsOnly&&!o.p))continue
      o.visit=id
      const box=o.bounds
      if(!box.containsPoint(origin)&&(!ray.intersectBox(box,point)||point.distanceToSquared(origin)>dist*dist))continue
