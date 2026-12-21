@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Scorely · 음악을 악보로</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <nav>
+      <a href="../" class="logo"><i data-icon="wave"></i>Scorely</a
+      ><button id="help"><i data-icon="info"></i>사용 방법</button>
+    </nav>
+  </header>
+  <main>
+    <section id="intro">
+      <canvas id="art" aria-hidden="true"></canvas>
+      <div class="source">
+        <h1>음악을 <em>악보로.</em></h1>
+        <p>
+          좋아하는 곡을 기타, 베이스, 드럼, 피아노, 보컬 악보로 만들어 보세요.
+        </p>
+        <form id="sourceForm">
+          <i data-icon="link"></i
+          ><input
+            id="url"
+            aria-label="Spotify 또는 YouTube 링크"
+            placeholder="Spotify 또는 YouTube 링크 붙여넣기"
+            required
+          />
+          <button class="blue">곡 열기 <i data-icon="arrow"></i></button>
+        </form>
+        <div class="row">
+          <button id="upload"><i data-icon="upload"></i>음원 파일 선택</button
+          ><input
+            id="file"
+            type="file"
+            accept="audio/*,.m4a,.flac"
+            hidden
+          /><span>MP3 · WAV · M4A</span
+          ><button id="stems">분리 파일 입력</button>
+        </div>
+        <div id="inputs" hidden></div>
+        <select id="engine" aria-label="분석 방식">
+          <option value="ai">AI · 보컬 + 악기</option>
+          <option value="instrumental">AI · 악기만</option>
+          <option value="fast">빠른 분석 · 악기만</option>
+        </select>
+        <label class="bpm"
+          >분석 BPM
+          <input
+            type="number"
+            min="40"
+            max="240"
+            id="manual"
+            placeholder="자동"
+            aria-label="분석 BPM"
+        /></label>
+        <p class="hint">
+          링크로 곡을 연 뒤 탭 오디오를 공유해 주세요. 파일은 기기에서
+          분석합니다.
+        </p>
+      </div>
+    </section>
+    <section id="capture" hidden>
+      <b id="platform"></b>
+      <p>
+        곡을 일시 정지하고 시작 지점으로 이동하세요. 아래 버튼을 누르고 해당
+        탭과 ‘탭 오디오 공유’를 선택한 뒤 곡을 재생하세요. 최대 5분까지
+        분석합니다.
+      </p>
+      <button class="blue" id="record">탭 오디오 공유</button>
+      <button id="cancel">취소</button>
+    </section>
+    <div id="status" role="status"></div>
+    <button id="abortAnalysis" hidden>분석 취소</button>
+    <article>
+      <div class="toolbar">
+        <div class="song">
+          <button id="play" aria-label="파트 재생"></button>
+          <div>
+            <div class="row">
+              <strong id="title"></strong><small id="badge">샘플</small>
+            </div>
+            <div class="meta">
+              <span id="tempo"></span> BPM　·　4/4　·　<span id="bars"></span
+              >마디
+            </div>
+          </div>
+        </div>
+        <div class="row actions">
+          <button id="save"><i data-icon="download"></i>ABC 저장</button
+          ><button id="print"><i data-icon="print"></i>인쇄 / PDF</button>
+        </div>
+      </div>
+      <div id="mixer">
+        <div class="transport">
+          <select id="mode" aria-label="재생 음원">
+            <option value="parts">분리 음원</option>
+            <option value="score">악보 합성음</option></select
+          ><input
+            type="range"
+            id="seek"
+            min="0"
+            step=".01"
+            value="0"
+            aria-label="재생 위치"
+          /><output id="time"></output>
+        </div>
+        <div id="channels"></div>
+        <div class="legend">S 솔로 · M 음소거</div>
+      </div>
+      <div id="tabs"></div>
+      <div id="paper"><div id="notation"></div></div>
+    </article>
+    <footer>
+      4/4박자 · 8분음표 단위의 추정 악보입니다. 합주에서는 악기 소리가 겹칠 수
+      있습니다.
+    </footer>
+  </main>
+  <dialog>
+    <h2>사용 방법</h2>
+    <p>
+      <b>링크로 시작</b><br />데스크톱 Chrome 또는 Edge에서 Spotify 곡이나
+      YouTube 영상 링크를 열고 이 화면으로 돌아오세요. 탭 오디오 공유 후 원하는
+      구간을 재생하고 ‘채보하기’를 누르세요. 영상은 저장하지 않습니다.
+    </p>
+    <p>
+      <b>파일로 시작</b><br />보호된 재생이나 모바일 환경에서는 분석 권한이 있는
+      음원 파일을 선택하세요. 앞 5분을 기기에서 처리합니다.
+    </p>
+    <p>
+      <b>악보 읽기</b><br />기본 AI 모드는 보컬과 네 악기를 기기에서 분리하고
+      Basic Pitch로 음높이를 추정합니다. 드럼은 타격음과 주파수로 분석합니다. 긴
+      곡은 시간이 걸릴 수 있습니다. 보컬은 주선율 한 음씩 표시합니다. 합주에서는
+      다른 파트에 보컬이 섞이거나 기타와 피아노가 겹칠 수 있습니다. 드럼은
+      아래부터 킥, 스네어, 하이햇입니다. 악기별 녹음을 넣으면 더 정확합니다. S는
+      솔로, M은 음소거입니다. 여러 S를 켜면 함께 재생됩니다. 악보 탭은 표시할
+      파트만 바꿉니다. 샘플은 합성음으로만 재생됩니다.
+    </p>
+    <button class="blue" onclick="this.parentNode.close()">닫기</button>
+  </dialog>
+  <script src="abcjs-basic-min.js"></script>
+  <script src="app.js"></script>
+</html>
