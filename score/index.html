@@ -4,7 +4,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <link rel="icon" href="data:," />
   <title>Scorely · 음악을 악보로</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=tab-audio-3" />
   <header>
     <nav>
       <a href="../" class="logo"><i data-icon="wave"></i>Scorely</a
@@ -72,6 +72,9 @@
       <button id="cancel">취소</button>
     </section>
     <div id="status" role="status"></div>
+    <button id="retryCapture" class="blue" hidden>
+      기본 설정으로 다시 공유
+    </button>
     <button id="abortAnalysis" hidden>분석 취소</button>
     <article>
       <div class="toolbar">
@@ -140,5 +143,5 @@
     <button class="blue" onclick="this.parentNode.close()">닫기</button>
   </dialog>
   <script src="abcjs-basic-min.js"></script>
-  <script src="app.js?v=tab-audio-2"></script>
+  <script src="app.js?v=tab-audio-3"></script>
 </html>

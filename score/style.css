@@ -487,3 +487,9 @@ output {
     min-width: 15%;
   }
 }
+#retryCapture[hidden] {
+  display: none;
+}
+#retryCapture {
+  margin-bottom: 16px;
+}

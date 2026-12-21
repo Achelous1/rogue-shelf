@@ -348,6 +348,7 @@ function showSong() {
 showSong()
 
 function status(message) {
+  $('retryCapture').hidden = true
   $('status').textContent = message
 }
 async function decode(file) {
@@ -533,10 +534,47 @@ $('cancel').onclick = () => {
   status('')
   $('capture').hidden = true
 }
+function captureBlocked() {
+  const policy = document.permissionsPolicy || document.featurePolicy
+  return policy?.allowsFeature?.('display-capture') === false
+}
+
+function permissionFailure(error, basic) {
+  const detail = error.message
+    ? ' (' + error.name + ' · ' + error.message + ')'
+    : ' (' + error.name + ')'
+  if (captureBlocked() || /permissions? policy/i.test(error.message)) {
+    return (
+      '페이지 정책에서 탭 공유를 차단했습니다. Scorely를 별도 브라우저 탭에서 직접 열어 주세요. 계속 차단되면 음원 파일을 선택하세요.' +
+      detail
+    )
+  }
+  const windows = /Win/i.test(
+    navigator.userAgentData?.platform || navigator.platform,
+  )
+  const mac = /Mac/i.test(
+    navigator.userAgentData?.platform || navigator.platform,
+  )
+  const help = windows
+    ? 'Windows에서는 같은 음악 탭을 Edge에서도 시험해 보세요. 관리되는 Chrome이라면 chrome://policy에서 ScreenCaptureAllowed 설정을 확인하세요.'
+    : mac
+      ? 'Mac에서는 시스템 설정의 개인정보 보호 및 보안에서 Chrome의 화면 및 시스템 오디오 녹음 권한을 확인하세요.'
+      : '브라우저와 운영체제의 화면 공유 정책을 확인하세요.'
+  const retry = basic
+    ? '공유가 계속 거부되면 음원 파일로 분석할 수 있습니다.'
+    : '공유를 눌렀다면 ‘기본 설정으로 다시 공유’를 시도하세요.'
+  return (
+    '브라우저에서 공유가 취소되거나 거부됐습니다. ' +
+    retry +
+    ' ' +
+    help +
+    ' 마이크 권한은 필요하지 않습니다.' +
+    detail
+  )
+}
+
 function captureFailure(error) {
   const reasons = {
-    NotAllowedError:
-      '공유가 취소되었거나 권한이 차단됐습니다. 다시 시도하고, Mac에서는 시스템 설정의 개인정보 보호 및 보안에서 Chrome의 화면 및 시스템 오디오 녹음 권한을 확인하세요.',
     NotReadableError:
       'Chrome에서 탭을 읽을 수 없습니다. 다른 화면 공유를 종료하고 운영체제의 화면 녹음 권한을 확인한 뒤 Chrome을 다시 시작하세요.',
     InvalidStateError: 'Scorely 탭을 활성화한 뒤 공유 버튼을 다시 눌러 주세요.',
@@ -573,9 +611,18 @@ function watchInput(stream) {
   }
 }
 
-$('record').onclick = async () => {
+$('record').onclick = () => startCapture(false)
+$('retryCapture').onclick = () => startCapture(true)
+async function startCapture(basic) {
   if (recorder) return finish(false)
   if (busy) return
+  if (captureBlocked())
+    return status(
+      permissionFailure(
+        new DOMException('display-capture', 'NotAllowedError'),
+        basic,
+      ),
+    )
   if (!navigator.mediaDevices?.getDisplayMedia || !window.MediaRecorder)
     return status(
       '탭 공유를 지원하는 데스크톱 Chrome 또는 Edge에서 HTTPS로 접속하거나 음원 파일을 선택하세요.',
@@ -586,18 +633,24 @@ $('record').onclick = async () => {
     stop()
     status('')
     $('record').disabled = true
-    stream = await navigator.mediaDevices.getDisplayMedia({
-      video: { displaySurface: 'browser' },
-      audio: true,
-      selfBrowserSurface: 'exclude',
-      systemAudio: 'exclude',
-      monitorTypeSurfaces: 'exclude',
-    })
+    // Ask only on a fresh click. The basic picker can show other surfaces,
+    // so require a confirmed browser tab before recording in this mode.
+    stream = await navigator.mediaDevices.getDisplayMedia(
+      basic
+        ? { video: true, audio: true }
+        : {
+            video: { displaySurface: 'browser' },
+            audio: true,
+            selfBrowserSurface: 'exclude',
+            systemAudio: 'exclude',
+            monitorTypeSurfaces: 'exclude',
+          },
+    )
     if ($('capture').hidden || busy) return
     const video = stream.getVideoTracks()[0]
     const surface = video?.getSettings?.().displaySurface
     // Older browsers can omit displaySurface even for a working tab stream.
-    if (surface && surface !== 'browser')
+    if ((basic || surface) && surface !== 'browser')
       return status(
         '창이나 화면이 선택됐습니다. 공유 창의 ‘Chrome 탭’에서 ' +
           link[0] +
@@ -675,14 +728,20 @@ $('record').onclick = async () => {
       if (seconds >= 300) finish(false)
     }, 500)
   } catch (error) {
-    if (!$('capture').hidden)
-      status(
-        stream
-          ? '탭은 연결됐지만 오디오 녹음을 시작할 수 없습니다. Chrome을 업데이트하거나 음원 파일을 선택하세요. (' +
-              error.name +
-              ')'
-          : captureFailure(error),
-      )
+    if ($('capture').hidden) return
+    if (!stream && error.name === 'NotAllowedError') {
+      status(permissionFailure(error, basic))
+      $('retryCapture').hidden =
+        captureBlocked() || /permissions? policy/i.test(error.message)
+      return
+    }
+    status(
+      stream
+        ? '탭은 연결됐지만 오디오 녹음을 시작할 수 없습니다. Chrome을 업데이트하거나 음원 파일을 선택하세요. (' +
+            error.name +
+            ')'
+        : captureFailure(error),
+    )
   } finally {
     if (!recorder) stream?.getTracks().forEach((t) => t.stop())
     $('record').disabled = false

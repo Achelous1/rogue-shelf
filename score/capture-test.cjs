@@ -14,7 +14,28 @@ const assert = require('node:assert/strict')
     const context = await browser.newContext()
     const p = await context.newPage()
     p.setDefaultTimeout(12000)
-    await p.goto(process.env.SCORE_URL || 'http://localhost:8031/score/')
+    const url = process.env.SCORE_URL || 'http://localhost:8031/score/'
+    await p.route(url, async (route) => {
+      const response = await route.fetch()
+      await route.fulfill({
+        response,
+        headers: {
+          ...response.headers(),
+          'permissions-policy': 'display-capture=()',
+        },
+      })
+    })
+    await p.goto(url)
+    await p.evaluate(() => {
+      window.open = () => {}
+    })
+    await p.fill('#url', 'https://youtu.be/NbKH4iZqq1Y')
+    await p.click('#sourceForm button')
+    await p.click('#record')
+    assert.match(await p.textContent('#status'), /페이지 정책/)
+    assert.equal(await p.isVisible('#retryCapture'), false)
+    await p.unroute(url)
+    await p.goto(url)
     await p.evaluate(() => {
       window.open = (url) => {
         window.openedURL = url
@@ -35,12 +56,14 @@ const assert = require('node:assert/strict')
     await p.bringToFront()
     for (const [scenario, expected] of [
       ['denied', 'NotAllowedError'],
+      ['screen', '창이나 화면'],
       ['window', '창이나 화면'],
       ['silent', '오디오가 전달되지'],
       ['unknown', '소리 입력 확인'],
     ]) {
       await p.evaluate((s) => {
-        navigator.mediaDevices.getDisplayMedia = async () => {
+        navigator.mediaDevices.getDisplayMedia = async (options) => {
+          window.options = options
           if (s === 'denied')
             throw new DOMException('denied', 'NotAllowedError')
           const video = document
@@ -50,7 +73,14 @@ const assert = require('node:assert/strict')
           video.getSettings = () =>
             s === 'unknown'
               ? {}
-              : { displaySurface: s === 'window' ? 'window' : 'browser' }
+              : {
+                  displaySurface:
+                    s === 'screen'
+                      ? 'monitor'
+                      : s === 'window'
+                        ? 'window'
+                        : 'browser',
+                }
           const stream = new MediaStream([video])
           if (s === 'unknown') {
             const destination = ctx.createMediaStreamDestination()
@@ -64,7 +94,12 @@ const assert = require('node:assert/strict')
         }
         if (s === 'unknown') audio()
       }, scenario)
-      await p.click('#record')
+      await p.click(scenario === 'screen' ? '#retryCapture' : '#record')
+      if (scenario === 'screen')
+        assert.deepEqual(await p.evaluate(() => window.options), {
+          video: true,
+          audio: true,
+        })
       await p.waitForFunction(
         (text) => document.getElementById('status').textContent.includes(text),
         expected,
@@ -72,10 +107,24 @@ const assert = require('node:assert/strict')
     }
     await p.click('#cancel')
     await p.evaluate(() => {
-      delete navigator.mediaDevices.getDisplayMedia
+      Object.defineProperty(navigator, 'platform', { value: 'Win32' })
+      Object.defineProperty(navigator, 'userAgentData', {
+        value: { platform: 'Windows' },
+      })
+      navigator.mediaDevices.getDisplayMedia = async () => {
+        throw new DOMException('Permission denied by system', 'NotAllowedError')
+      }
     })
     await p.click('#sourceForm button')
     await p.click('#record')
+    assert.match(
+      await p.textContent('#status'),
+      /Windows.*Permission denied by system/,
+    )
+    await p.evaluate(() => {
+      delete navigator.mediaDevices.getDisplayMedia
+    })
+    await p.click('#retryCapture')
     await p.waitForFunction(() =>
       document.getElementById('status').textContent.includes('소리 입력 확인'),
     )
