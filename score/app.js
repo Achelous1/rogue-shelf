@@ -555,13 +555,18 @@ function permissionFailure(error, basic) {
   const mac = /Mac/i.test(
     navigator.userAgentData?.platform || navigator.platform,
   )
+  const policyURL = /Edg\//.test(navigator.userAgent)
+    ? 'edge://policy'
+    : 'chrome://policy'
   const help = windows
-    ? 'Windows에서는 같은 음악 탭을 Edge에서도 시험해 보세요. 관리되는 Chrome이라면 chrome://policy에서 ScreenCaptureAllowed 설정을 확인하세요.'
+    ? 'Windows에서 계속 거부되면 아래 탭 공유 진단을 실행하세요. 관리되는 브라우저라면 ' +
+      policyURL +
+      '에서 ScreenCaptureAllowed 정책을 확인하세요.'
     : mac
       ? 'Mac에서는 시스템 설정의 개인정보 보호 및 보안에서 Chrome의 화면 및 시스템 오디오 녹음 권한을 확인하세요.'
       : '브라우저와 운영체제의 화면 공유 정책을 확인하세요.'
   const retry = basic
-    ? '공유가 계속 거부되면 음원 파일로 분석할 수 있습니다.'
+    ? '보유한 음원 파일은 공유 권한 없이 분석할 수 있습니다.'
     : '공유를 눌렀다면 ‘기본 설정으로 다시 공유’를 시도하세요.'
   return (
     '브라우저에서 공유가 취소되거나 거부됐습니다. ' +

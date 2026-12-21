@@ -4,7 +4,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <link rel="icon" href="data:," />
   <title>Scorely · 음악을 악보로</title>
-  <link rel="stylesheet" href="style.css?v=tab-audio-3" />
+  <link rel="stylesheet" href="style.css?v=tab-audio-4" />
   <header>
     <nav>
       <a href="../" class="logo"><i data-icon="wave"></i>Scorely</a
@@ -64,12 +64,19 @@
     <section id="capture" hidden>
       <b id="platform"></b>
       <p id="instructions">
-        곡을 일시 정지하고 아래 버튼을 누르세요. 공유 창에서 <b>Chrome 탭</b>을
-        열고 음악이 있는 탭을 선택한 뒤 <b>탭 오디오도 공유</b>를 켜고
-        공유하세요. 창이나 전체 화면을 선택하면 탭 소리를 받을 수 없습니다.
+        곡을 일시 정지하고 아래 버튼을 누르세요. 공유 창에서
+        <b>Chrome 또는 Edge 탭</b>을 열고 음악이 있는 탭을 선택한 뒤
+        <b>탭 오디오도 공유</b>를 켜고 공유하세요. 창이나 전체 화면을 선택하면
+        탭 소리를 받을 수 없습니다.
       </p>
       <button class="blue" id="record">탭 오디오 공유</button>
       <button id="cancel">취소</button>
+      <p>
+        공유가 거부되나요?
+        <a href="check.html" target="_blank" rel="noopener"
+          >탭 공유 진단 열기 ↗</a
+        >
+      </p>
     </section>
     <div id="status" role="status"></div>
     <button id="retryCapture" class="blue" hidden>
@@ -143,5 +150,5 @@
     <button class="blue" onclick="this.parentNode.close()">닫기</button>
   </dialog>
   <script src="abcjs-basic-min.js"></script>
-  <script src="app.js?v=tab-audio-3"></script>
+  <script src="app.js?v=tab-audio-4"></script>
 </html>

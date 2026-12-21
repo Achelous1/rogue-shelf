@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Scorely Test · 탭 공유 진단</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    main {
+      max-width: 620px;
+      margin: 8vh auto;
+    }
+    article {
+      padding: clamp(18px, 5vw, 36px);
+    }
+    h1 {
+      font-size: 30px;
+    }
+    label {
+      display: block;
+      margin-bottom: 18px;
+    }
+    #result {
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+      line-height: 1.7;
+      margin-top: 20px;
+    }
+    a {
+      color: #3155ed;
+    }
+  </style>
+  <main>
+    <article>
+      <a href="./">← Scorely</a>
+      <h1>탭 공유 진단</h1>
+      <p>
+        아래 버튼을 누르고 <b>이 탭(Scorely Test)</b>을 선택하세요.
+        <b>탭 오디오도 공유</b>를 켠 뒤 공유를 누르세요.
+      </p>
+      <p>
+        최대 3초간 작은 테스트음을 확인하고 자동으로 공유를 종료합니다. 화면과
+        소리는 저장하거나 전송하지 않습니다.
+      </p>
+      <label
+        ><input type="checkbox" id="videoOnly" /> 오디오 없이 탭 공유 권한만
+        검사</label
+      >
+      <button class="blue" id="run">진단 시작</button>
+      <div role="status" id="result"></div>
+    </article>
+  </main>
+  <script>
+    const result = document.getElementById('result')
+    const run = document.getElementById('run')
+    const videoOnly = document.getElementById('videoOnly')
+    const policyURL = /Edg\//.test(navigator.userAgent)
+      ? 'edge://policy'
+      : 'chrome://policy'
+    run.onclick = async () => {
+      const withAudio = !videoOnly.checked
+      const policy = document.permissionsPolicy || document.featurePolicy
+      if (policy?.allowsFeature?.('display-capture') === false) {
+        result.textContent =
+          '페이지 정책 차단 · 진단 페이지를 브라우저의 새 탭에서 직접 여세요.'
+        return
+      }
+      if (!navigator.mediaDevices?.getDisplayMedia) {
+        result.textContent =
+          '탭 공유를 지원하는 PC 브라우저에서 HTTPS로 열어 주세요.'
+        return
+      }
+      run.disabled = videoOnly.disabled = true
+      result.textContent = '공유 창에서 이 탭을 선택하세요.'
+      let stream, context
+      try {
+        stream = await navigator.mediaDevices.getDisplayMedia({
+          video: { displaySurface: 'browser' },
+          audio: withAudio,
+          preferCurrentTab: true,
+          systemAudio: 'exclude',
+          monitorTypeSurfaces: 'exclude',
+        })
+        const surface = stream.getVideoTracks()[0]?.getSettings().displaySurface
+        if (surface && surface !== 'browser') {
+          result.textContent =
+            '창이나 화면을 선택했습니다. 다시 시작하고 Scorely Test 탭을 선택하세요.'
+          return
+        }
+        if (!withAudio) {
+          result.textContent =
+            '탭 공유 허용 · 오디오 없이 공유가 시작됐습니다. 오디오를 켰을 때만 거부된다면 탭 오디오 공유 설정과 기기의 오디오 관련 정책을 확인하세요.'
+          return
+        }
+        const track = stream
+          .getAudioTracks()
+          .find((t) => t.readyState === 'live')
+        if (!track) {
+          result.textContent =
+            '오디오 트랙 없음 · 탭 공유는 허용되었습니다. 공유 창에서 탭 오디오도 공유를 켜세요.'
+          return
+        }
+        result.textContent = '테스트음을 확인하고 있습니다…'
+        context = new AudioContext()
+        const input = context.createMediaStreamSource(new MediaStream([track]))
+        const analyser = context.createAnalyser()
+        input.connect(analyser)
+        const tone = context.createOscillator(),
+          gain = context.createGain()
+        tone.frequency.value = 880
+        gain.gain.value = 0.02
+        tone.connect(gain).connect(context.destination)
+        tone.start()
+        tone.stop(context.currentTime + 3)
+        const bins = new Float32Array(analyser.frequencyBinCount)
+        const target = Math.round((880 * analyser.fftSize) / context.sampleRate)
+        const deadline = performance.now() + 3000
+        while (performance.now() < deadline) {
+          await new Promise((resolve) => setTimeout(resolve, 100))
+          analyser.getFloatFrequencyData(bins)
+          if (bins[target] > -60) {
+            result.textContent =
+              '테스트음 확인 · 이 탭의 오디오 공유가 정상입니다. Scorely로 돌아가 음악 탭을 다시 선택하세요. 특정 탭에서만 거부되면 해당 탭의 공유 제한을 확인하거나 보유한 음원 파일을 사용하세요.'
+            return
+          }
+        }
+        result.textContent =
+          '공유 허용 · 오디오 트랙을 받았지만 테스트음이 감지되지 않았습니다. Scorely Test 탭을 선택했는지 확인하세요.'
+      } catch (error) {
+        const hint = stream
+          ? '공유는 허용됐지만 소리를 확인하지 못했습니다.'
+          : withAudio
+            ? '공유를 눌렀는데도 거부됐다면 위의 ‘오디오 없이’에 체크하고 다시 검사하세요.'
+            : '오디오 없는 공유도 시작되지 않았습니다. 공유를 눌렀다면 주소창에 ' +
+              policyURL +
+              '를 입력하고 ScreenCaptureAllowed 정책을 확인하세요. 관리되는 PC는 관리자에게 공유 제한을 문의하세요.'
+        result.textContent = hint + '\n' + error.name + ' · ' + error.message
+      } finally {
+        stream?.getTracks().forEach((track) => track.stop())
+        context?.close()
+        run.disabled = videoOnly.disabled = false
+      }
+    }
+  </script>
+</html>
