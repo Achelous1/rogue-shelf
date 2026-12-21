@@ -63,10 +63,10 @@
     </section>
     <section id="capture" hidden>
       <b id="platform"></b>
-      <p>
-        곡을 일시 정지하고 시작 지점으로 이동하세요. 아래 버튼을 누르고 해당
-        탭과 ‘탭 오디오 공유’를 선택한 뒤 곡을 재생하세요. 최대 5분까지
-        분석합니다.
+      <p id="instructions">
+        곡을 일시 정지하고 아래 버튼을 누르세요. 공유 창에서 <b>Chrome 탭</b>을
+        열고 음악이 있는 탭을 선택한 뒤 <b>탭 오디오도 공유</b>를 켜고
+        공유하세요. 창이나 전체 화면을 선택하면 탭 소리를 받을 수 없습니다.
       </p>
       <button class="blue" id="record">탭 오디오 공유</button>
       <button id="cancel">취소</button>
@@ -140,5 +140,5 @@
     <button class="blue" onclick="this.parentNode.close()">닫기</button>
   </dialog>
   <script src="abcjs-basic-min.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=tab-audio-2"></script>
 </html>

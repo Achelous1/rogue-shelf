@@ -495,10 +495,10 @@ function parseLink(value) {
   }
   throw Error()
 }
-let recorder, link, timer
+let recorder, link, timer, monitor
 $('sourceForm').onsubmit = (e) => {
   e.preventDefault()
-  if (recorder || busy) return
+  if (recorder || busy || $('record').disabled) return
   try {
     link = parseLink($('url').value)
   } catch {
@@ -519,6 +519,9 @@ function finish(cancel) {
     .forEach((el) => (el.disabled = false))
   if (cancel) recorder.ondataavailable = recorder.onstop = null
   clearInterval(timer)
+  monitor?.disconnect()
+  monitor = null
+  $('instructions').hidden = false
   if (recorder.state !== 'inactive') recorder.stop()
   recorder.stream.getTracks().forEach((t) => t.stop())
   recorder = null
@@ -527,39 +530,113 @@ function finish(cancel) {
 }
 $('cancel').onclick = () => {
   finish(true)
+  status('')
   $('capture').hidden = true
 }
+function captureFailure(error) {
+  const reasons = {
+    NotAllowedError:
+      '공유가 취소되었거나 권한이 차단됐습니다. 다시 시도하고, Mac에서는 시스템 설정의 개인정보 보호 및 보안에서 Chrome의 화면 및 시스템 오디오 녹음 권한을 확인하세요.',
+    NotReadableError:
+      'Chrome에서 탭을 읽을 수 없습니다. 다른 화면 공유를 종료하고 운영체제의 화면 녹음 권한을 확인한 뒤 Chrome을 다시 시작하세요.',
+    InvalidStateError: 'Scorely 탭을 활성화한 뒤 공유 버튼을 다시 눌러 주세요.',
+    NotFoundError:
+      '공유할 탭을 찾지 못했습니다. 같은 브라우저에 음악 탭을 열어 주세요.',
+    AbortError:
+      '브라우저에서 공유가 중단됐습니다. 음악 탭을 새로고침하고 다시 선택하세요.',
+    NotSupportedError:
+      '이 브라우저에서는 탭 오디오 녹음을 지원하지 않습니다. 최신 데스크톱 Chrome이나 음원 파일을 이용하세요.',
+  }
+  return (
+    (reasons[error.name] ||
+      '브라우저에서 탭 공유를 열 수 없습니다. 데스크톱 Chrome에서 다시 시도하세요.') +
+    ' (' +
+    error.name +
+    ')'
+  )
+}
+
+function watchInput(stream) {
+  try {
+    audio().catch(() => {})
+    monitor = ctx.createMediaStreamSource(stream)
+    const analyser = ctx.createAnalyser()
+    monitor.connect(analyser)
+    const samples = new Float32Array(analyser.fftSize)
+    return () => {
+      analyser.getFloatTimeDomainData(samples)
+      return samples.some((x) => Math.abs(x) > 0.0001)
+    }
+  } catch {
+    // The input indicator is optional. Recording can still work.
+    return null
+  }
+}
+
 $('record').onclick = async () => {
   if (recorder) return finish(false)
   if (busy) return
   if (!navigator.mediaDevices?.getDisplayMedia || !window.MediaRecorder)
     return status(
-      'HTTPS 데스크톱 브라우저에서 탭을 공유하거나 파일을 선택하세요.',
+      '탭 공유를 지원하는 데스크톱 Chrome 또는 Edge에서 HTTPS로 접속하거나 음원 파일을 선택하세요.',
     )
   let stream
+  const name = $('platform').textContent
   try {
     stop()
+    status('')
     $('record').disabled = true
     stream = await navigator.mediaDevices.getDisplayMedia({
-      video: true,
+      video: { displaySurface: 'browser' },
       audio: true,
-      preferCurrentTab: false,
+      selfBrowserSurface: 'exclude',
       systemAudio: 'exclude',
+      monitorTypeSurfaces: 'exclude',
     })
-    const tracks = stream.getAudioTracks()
-    if (
-      $('capture').hidden ||
-      busy ||
-      !tracks.length ||
-      stream.getVideoTracks()[0].getSettings().displaySurface !== 'browser'
+    if ($('capture').hidden || busy) return
+    const video = stream.getVideoTracks()[0]
+    const surface = video?.getSettings?.().displaySurface
+    // Older browsers can omit displaySurface even for a working tab stream.
+    if (surface && surface !== 'browser')
+      return status(
+        '창이나 화면이 선택됐습니다. 공유 창의 ‘Chrome 탭’에서 ' +
+          link[0] +
+          ' 탭을 선택하세요.',
+      )
+    const track = stream.getAudioTracks().find((t) => t.readyState === 'live')
+    if (!track)
+      return status(
+        '오디오가 전달되지 않았습니다. ‘탭 오디오 공유’를 다시 누르고 ' +
+          link[0] +
+          ' 탭을 선택한 다음, 공유 창 아래의 ‘탭 오디오도 공유’를 켜고 ‘공유’를 누르세요.',
+      )
+    const chunks = []
+    const input = new MediaStream([track])
+    const mimeType = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(
+      (t) => MediaRecorder.isTypeSupported?.(t),
     )
-      throw Error()
-    const chunks = [],
-      name = $('platform').textContent
-    const rec = new MediaRecorder(new MediaStream(tracks))
-    rec.ondataavailable = (e) => chunks.push(e.data)
+    const rec = new MediaRecorder(input, mimeType ? { mimeType } : undefined)
+    rec.ondataavailable = (e) => {
+      if (e.data.size) chunks.push(e.data)
+    }
+    rec.onerror = (event) => {
+      if (recorder !== rec) return
+      finish(true)
+      $('capture').hidden = false
+      status(
+        '탭 오디오 녹음이 중단됐습니다. 음악 탭을 다시 선택하세요. (' +
+          (event.error?.name || 'MediaRecorder') +
+          ')',
+      )
+    }
     rec.onstop = () => {
       if (recorder === rec) finish(false)
+      if (!chunks.length) {
+        $('capture').hidden = false
+        return status(
+          '녹음된 소리가 없습니다. 공유 후 곡을 재생하고 잠시 기다려 주세요.',
+        )
+      }
       analyze([new Blob(chunks, { type: rec.mimeType })], name)
     }
     rec.start(1000)
@@ -567,22 +644,47 @@ $('record').onclick = async () => {
     document
       .querySelectorAll('#intro button')
       .forEach((el) => (el.disabled = true))
-    // Only record audio and release the display track immediately.
     stream.getVideoTracks().forEach((t) => t.stop())
+    const signal = watchInput(input)
     const start = Date.now()
+    let heard = false
+    $('instructions').hidden = true
     $('record').textContent = '채보하기 · 0:00'
+    status(
+      '공유 중 · ' +
+        link[0] +
+        ' 탭에서 곡을 재생하고 원하는 구간이 끝나면 ‘채보하기’를 누르세요. 최대 5분까지 녹음합니다.',
+    )
     timer = setInterval(() => {
       const seconds = (Date.now() - start) / 1000
       $('record').textContent = '채보하기 · ' + stamp(seconds)
+      if (signal && !heard && ctx.state === 'running') {
+        if (signal()) {
+          heard = true
+          status(
+            '소리 입력 확인 · 원하는 구간이 끝나면 ‘채보하기’를 누르세요. 최대 5분까지 녹음합니다.',
+          )
+        } else if (seconds >= 5 && seconds < 6) {
+          status(
+            '공유 중이지만 아직 소리가 없습니다. ' +
+              link[0] +
+              ' 탭에서 재생과 음소거를 확인하세요. 보호된 콘텐츠는 녹음되지 않을 수 있습니다.',
+          )
+        }
+      }
       if (seconds >= 300) finish(false)
     }, 500)
-    status('')
-  } catch {
-    stream?.getTracks().forEach((t) => t.stop())
-    status(
-      '공유를 시작하지 못했습니다. 브라우저 탭과 오디오 공유를 함께 선택하세요.',
-    )
+  } catch (error) {
+    if (!$('capture').hidden)
+      status(
+        stream
+          ? '탭은 연결됐지만 오디오 녹음을 시작할 수 없습니다. Chrome을 업데이트하거나 음원 파일을 선택하세요. (' +
+              error.name +
+              ')'
+          : captureFailure(error),
+      )
   } finally {
+    if (!recorder) stream?.getTracks().forEach((t) => t.stop())
     $('record').disabled = false
   }
 }
